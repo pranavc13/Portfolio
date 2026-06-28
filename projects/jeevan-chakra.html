@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JeevanChakra — Pranav Chaturvedi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Anton&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    :root{--ac:#10b981;--ac2:#34d399}
+    *,*::before,*::after{box-sizing:border-box}
+    body{overflow-x:hidden}
+
+    .sc-back{font-family:"JetBrains Mono",monospace;font-size:13px;color:rgba(255,255,255,.5);
+      text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .2s}
+    .sc-back:hover{color:var(--ac)}
+    .sc-back svg{transition:transform .2s}
+    .sc-back:hover svg{transform:translateX(-3px)}
+
+    /* ── HERO ── */
+    .sc-hero{position:relative;min-height:100vh;display:flex;align-items:center;
+      padding:120px 0 80px;overflow:hidden}
+    .sc-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+    .sc-dots{position:absolute;inset:0;
+      background-image:radial-gradient(circle,rgba(255,255,255,.05) 1px,transparent 1px);
+      background-size:28px 28px;
+      -webkit-mask-image:radial-gradient(ellipse at 35% 45%,black 15%,transparent 68%);
+      mask-image:radial-gradient(ellipse at 35% 45%,black 15%,transparent 68%)}
+    .sc-glow-r{position:absolute;width:700px;height:700px;top:-200px;right:-140px;border-radius:50%;
+      background:radial-gradient(circle,rgba(16,185,129,.18) 0%,transparent 62%);filter:blur(72px)}
+    .sc-glow-l{position:absolute;width:380px;height:380px;bottom:-80px;left:-60px;border-radius:50%;
+      background:radial-gradient(circle,rgba(16,185,129,.09) 0%,transparent 62%);filter:blur(80px)}
+
+    .sc-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;
+      gap:56px;align-items:center;max-width:1240px;margin:0 auto;padding:0 44px;width:100%}
+
+    .sc-pills{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap;opacity:0}
+    .sc-pill{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2px;
+      text-transform:uppercase;padding:6px 14px;border-radius:999px;
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5)}
+    .sc-pill-ac{color:var(--ac);border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.08)}
+
+    .sc-title-wrap{margin-bottom:22px}
+    .sc-clip{overflow:hidden;line-height:1;display:block}
+    .sc-word{display:inline-block;font-family:"Anton",sans-serif;font-weight:400;
+      font-size:clamp(60px,8.5vw,112px);letter-spacing:-2.5px;text-transform:uppercase;
+      line-height:.9;color:#fff}
+    .sc-word-grad{background:linear-gradient(90deg,var(--ac) 0%,var(--ac2) 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+
+    .sc-tagline{font-size:17px;color:rgba(255,255,255,.56);line-height:1.75;
+      max-width:440px;margin-bottom:40px;opacity:0}
+
+    .sc-metrics{display:flex;gap:36px;margin-bottom:40px;flex-wrap:wrap;opacity:0}
+    .sc-met{border-left:1px solid rgba(16,185,129,.35);padding-left:16px}
+    .sc-met-val{display:block;font-family:"Space Grotesk",sans-serif;font-size:34px;
+      font-weight:700;color:var(--ac);line-height:1;letter-spacing:-1px}
+    .sc-met-lbl{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;
+      letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:5px}
+
+    .sc-actions{display:flex;gap:14px;flex-wrap:wrap;opacity:0}
+    .sc-btn-p{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600;
+      padding:13px 28px;border-radius:10px;background:var(--ac);color:#06060c;
+      text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:.22s}
+    .sc-btn-p:hover{background:var(--ac2);transform:translateY(-2px);box-shadow:0 12px 32px rgba(16,185,129,.3)}
+    .sc-btn-g{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600;
+      padding:13px 24px;border-radius:10px;border:1px solid rgba(255,255,255,.15);
+      color:rgba(255,255,255,.65);text-decoration:none;transition:.22s}
+    .sc-btn-g:hover{border-color:rgba(16,185,129,.5);color:var(--ac);transform:translateY(-2px)}
+
+    /* ── BROWSER MOCKUP ── */
+    .sc-mockup-wrap{perspective:1600px;opacity:0}
+    .sc-browser{border-radius:14px;background:#0c0e18;
+      border:1px solid rgba(255,255,255,.1);overflow:hidden;
+      box-shadow:0 48px 110px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.05),
+        inset 0 1px 0 rgba(255,255,255,.07);
+      transform:rotateY(-10deg) rotateX(4deg);transition:transform .55s cubic-bezier(.2,0,.1,1),box-shadow .55s}
+    .sc-mockup-wrap:hover .sc-browser{transform:rotateY(-2deg) rotateX(1deg);
+      box-shadow:0 60px 140px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08),
+        0 0 60px rgba(16,185,129,.07)}
+    .sc-bar{height:36px;background:#080a12;display:flex;align-items:center;
+      padding:0 14px;gap:7px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .sc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .sc-dot:nth-child(1){background:#ff5f56}
+    .sc-dot:nth-child(2){background:#ffbd2e}
+    .sc-dot:nth-child(3){background:#27c93f}
+    .sc-url{flex:1;background:rgba(255,255,255,.05);border-radius:5px;padding:4px 12px;
+      font-family:"JetBrains Mono",monospace;font-size:10.5px;color:rgba(255,255,255,.3);
+      text-align:center;margin:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .sc-screen{overflow:hidden;aspect-ratio:16/10;background:#07091a}
+    .sc-screen img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;
+      transition:transform 6s ease}
+    .sc-mockup-wrap:hover .sc-screen img{transform:translateY(-8%)}
+
+    /* ── DIVIDER ── */
+    .sc-divider{height:1px;max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-divider-line{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)}
+
+    /* ── SECTIONS ── */
+    .sc-overview{padding:96px 0;background:linear-gradient(180deg,#06060c 0%,#080b14 50%,#06060c 100%)}
+    .sc-ov-inner{max-width:1240px;margin:0 auto;padding:0 44px;
+      display:grid;grid-template-columns:1.25fr 1fr;gap:80px;align-items:start}
+    .sc-sect-tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2.5px;
+      text-transform:uppercase;color:var(--ac);display:block;margin-bottom:14px;opacity:.85}
+    .sc-sect-h{font-family:"Space Grotesk",sans-serif;font-size:clamp(26px,3.8vw,40px);
+      font-weight:700;letter-spacing:-1px;color:#fff;margin-bottom:24px;line-height:1.1}
+    .sc-ov-text p{font-size:16.5px;color:rgba(255,255,255,.56);line-height:1.82;margin-bottom:18px}
+    .sc-ov-text p strong{color:#fff;font-weight:600}
+
+    .sc-facts{border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);overflow:hidden}
+    .sc-fact{display:flex;justify-content:space-between;align-items:baseline;
+      padding:16px 24px;border-bottom:1px solid rgba(255,255,255,.05)}
+    .sc-fact:last-child{border-bottom:none}
+    .sc-fact-k{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:1.2px;
+      text-transform:uppercase;color:rgba(255,255,255,.35)}
+    .sc-fact-v{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600;
+      color:rgba(255,255,255,.85);text-align:right;max-width:200px}
+    .sc-live{color:#4ade80;display:flex;align-items:center;gap:6px}
+    .sc-live::before{content:'';width:7px;height:7px;border-radius:50%;background:#4ade80;
+      animation:pulse-dot 2s ease-in-out infinite;display:inline-block}
+    @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+    .sc-features{padding:96px 0}
+    .sc-feat-inner{max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-feat-head{margin-bottom:52px}
+    .sc-feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .sc-feat-card{border-radius:20px;padding:32px;
+      background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+      position:relative;overflow:hidden;
+      transition:border-color .3s,transform .35s cubic-bezier(.2,0,.1,1),box-shadow .35s}
+    .sc-feat-card::after{content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(16,185,129,.08) 0%,transparent 55%);
+      opacity:0;transition:opacity .35s}
+    .sc-feat-card:hover{border-color:rgba(16,185,129,.28);transform:translateY(-5px);
+      box-shadow:0 24px 56px rgba(0,0,0,.5)}
+    .sc-feat-card:hover::after{opacity:1}
+    .sc-feat-ico{width:44px;height:44px;border-radius:12px;
+      background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);
+      display:grid;place-items:center;margin-bottom:20px;color:var(--ac)}
+    .sc-feat-num{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2px;
+      text-transform:uppercase;color:var(--ac);margin-bottom:12px;display:block;opacity:.75}
+    .sc-feat-card h4{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:600;
+      color:#fff;margin-bottom:10px}
+    .sc-feat-card p{font-size:14.5px;color:rgba(255,255,255,.5);line-height:1.68}
+
+    .sc-tech{padding:96px 0;background:linear-gradient(180deg,#06060c 0%,#080b14 50%,#06060c 100%)}
+    .sc-tech-inner{max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-tech-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+    .sc-tag{font-family:"JetBrains Mono",monospace;font-size:12px;padding:10px 20px;
+      border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+      color:rgba(255,255,255,.65);transition:all .22s;cursor:default}
+    .sc-tag:hover{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.38);
+      color:var(--ac);transform:translateY(-2px)}
+
+    .sc-cta{padding:100px 0 120px;text-align:center;position:relative;overflow:hidden}
+    .sc-cta-glow{position:absolute;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 80%,rgba(16,185,129,.1) 0%,transparent 60%)}
+    .sc-cta-inner{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:0 44px}
+    .sc-cta-tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:3px;
+      text-transform:uppercase;color:var(--ac);display:block;margin-bottom:20px;opacity:.85}
+    .sc-cta-h{font-family:"Anton",sans-serif;font-weight:400;
+      font-size:clamp(52px,8vw,100px);text-transform:uppercase;
+      line-height:.88;letter-spacing:-2px;margin-bottom:28px;color:#fff}
+    .sc-cta-h span{background:linear-gradient(90deg,var(--ac) 0%,var(--ac2) 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+    .sc-cta-sub{font-size:17px;color:rgba(255,255,255,.5);line-height:1.75;margin-bottom:44px}
+    .sc-cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+    @media(max-width:920px){
+      .sc-hero-grid{grid-template-columns:1fr;gap:52px}
+      .sc-mockup-wrap{perspective:none;max-width:600px;margin:0 auto;width:100%}
+      .sc-browser{transform:none}
+      .sc-mockup-wrap:hover .sc-browser{transform:none}
+      .sc-ov-inner{grid-template-columns:1fr;gap:40px}
+      .sc-feat-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){
+      .sc-hero-grid,.sc-ov-inner,.sc-feat-inner,.sc-tech-inner,.sc-cta-inner{padding:0 20px}
+      .sc-divider{padding:0 20px}
+      .sc-metrics{gap:20px}}
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <a href="../index.html" class="logo">
+    <svg viewBox="0 0 40 40" fill="none">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="40" y2="40">
+        <stop offset="0" stop-color="#ffb24d"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs>
+      <path d="M6 34 L20 6 L34 34" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M12 34 L20 18 L28 34" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" opacity=".55"/>
+      <circle cx="20" cy="30" r="2.4" fill="url(#lg)"/>
+    </svg>
+    <span>PRANAV<span style="color:var(--violet)">.</span></span>
+  </a>
+  <a href="../index.html#projects" class="sc-back">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    All Projects
+  </a>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="sc-hero">
+  <div class="sc-bg">
+    <div class="sc-dots"></div>
+    <div class="sc-glow-r"></div>
+    <div class="sc-glow-l"></div>
+  </div>
+  <div class="sc-hero-grid">
+    <div>
+      <div class="sc-pills" id="scPills">
+        <span class="sc-pill">2024</span>
+        <span class="sc-pill sc-pill-ac">AI Healthcare</span>
+        <span class="sc-pill">Full-Stack</span>
+      </div>
+      <div class="sc-title-wrap">
+        <div class="sc-clip">
+          <span class="sc-word" id="scW1">JEEVAN</span>
+        </div>
+        <div class="sc-clip">
+          <span class="sc-word sc-word-grad" id="scW2">CHAKRA</span>
+        </div>
+      </div>
+      <p class="sc-tagline" id="scTagline">AI-powered healthcare companion connecting patients to preventive care — closing the gap between symptoms and the right specialist, faster.</p>
+      <div class="sc-metrics" id="scMetrics">
+        <div class="sc-met">
+          <span class="sc-met-val">17K+</span>
+          <span class="sc-met-lbl">Doctors</span>
+        </div>
+        <div class="sc-met">
+          <span class="sc-met-val">AI</span>
+          <span class="sc-met-lbl">Symptom Analysis</span>
+        </div>
+        <div class="sc-met">
+          <span class="sc-met-val">−60%</span>
+          <span class="sc-met-lbl">Missed Doses</span>
+        </div>
+      </div>
+      <div class="sc-actions" id="scActions">
+        <a href="https://jeevan-chakkra.vercel.app/" target="_blank" rel="noopener" class="sc-btn-p">
+          Live Site
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 11.5L11.5 1.5M11.5 1.5H5.5M11.5 1.5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="https://github.com/pranavc13" target="_blank" rel="noopener" class="sc-btn-g">GitHub →</a>
+      </div>
+    </div>
+
+    <div class="sc-mockup-wrap" id="scMockup">
+      <div class="sc-browser">
+        <div class="sc-bar">
+          <span class="sc-dot"></span>
+          <span class="sc-dot"></span>
+          <span class="sc-dot"></span>
+          <div class="sc-url">jeevan-chakkra.vercel.app</div>
+        </div>
+        <div class="sc-screen">
+          <img src="../assets/img/jeevan-chakra.png" alt="JeevanChakra dashboard"
+               onerror="this.parentElement.style.background='linear-gradient(160deg,#050d1e 0%,#0a1830 40%,#060f1e 100%)';this.style.display='none'" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sc-divider"><div class="sc-divider-line"></div></div>
+
+<!-- ===== OVERVIEW ===== -->
+<section class="sc-overview" id="scOv">
+  <div class="sc-ov-inner">
+    <div class="sc-ov-text">
+      <span class="sc-sect-tag">Overview</span>
+      <h2 class="sc-sect-h">What is JeevanChakra?</h2>
+      <p>JeevanChakra is a <strong>full-stack AI healthcare platform</strong> designed to make preventive care accessible. The core problem it solves: patients in India often delay treatment or visit the wrong specialist, leading to missed diagnoses and medication non-compliance.</p>
+      <p>The platform lets users describe symptoms and receive <strong>AI-guided preliminary analysis</strong> — helping them understand urgency and find the right specialist from a curated dataset of 17,000+ verified doctors, filtered by specialty, location, and availability.</p>
+      <p>Smart prescription reminders and emergency protocols round out the experience, reducing missed doses by 60% in user testing and providing one-tap access to critical resources in urgent situations.</p>
+    </div>
+    <div>
+      <div class="sc-facts">
+        <div class="sc-fact">
+          <span class="sc-fact-k">Role</span>
+          <span class="sc-fact-v">Full-Stack Developer</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Year</span>
+          <span class="sc-fact-v">2024</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Frontend</span>
+          <span class="sc-fact-v">React · Tailwind CSS</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Backend</span>
+          <span class="sc-fact-v">Node.js · Express · Firebase</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Database</span>
+          <span class="sc-fact-v">MongoDB · Firebase</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Status</span>
+          <span class="sc-fact-v sc-live">Live on Vercel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="sc-features" id="scFeat">
+  <div class="sc-feat-inner">
+    <div class="sc-feat-head">
+      <span class="sc-sect-tag">Key Features</span>
+      <h2 class="sc-sect-h">What it does</h2>
+    </div>
+    <div class="sc-feat-grid">
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        </div>
+        <span class="sc-feat-num">01</span>
+        <h4>AI Symptom Checker</h4>
+        <p>Guided symptom analysis powered by AI — helps users understand possible conditions and urgency before booking a doctor, reducing unnecessary ER visits.</p>
+      </div>
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </div>
+        <span class="sc-feat-num">02</span>
+        <h4>Smart Prescription Reminders</h4>
+        <p>Automated medication schedules with push notifications and dose-tracking. Reduced missed doses by 60% in user testing.</p>
+      </div>
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v3l2 2"/></svg>
+        </div>
+        <span class="sc-feat-num">03</span>
+        <h4>Doctor Finder — 17K+</h4>
+        <p>Search through 17,000+ verified specialists filtered by specialty, location, and availability. Curated dataset with real contact details.</p>
+      </div>
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .9h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.37a16 16 0 006.72 6.72l1.73-1.74a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <span class="sc-feat-num">04</span>
+        <h4>Emergency Protocols</h4>
+        <p>One-tap emergency contacts, nearest hospital finder, and critical health-condition guides built for urgent, stressful situations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TECH ===== -->
+<section class="sc-tech" id="scTech">
+  <div class="sc-tech-inner">
+    <span class="sc-sect-tag">Stack</span>
+    <h2 class="sc-sect-h">Built with</h2>
+    <div class="sc-tech-tags" id="scTags">
+      <span class="sc-tag">React</span>
+      <span class="sc-tag">Node.js</span>
+      <span class="sc-tag">Express</span>
+      <span class="sc-tag">Firebase</span>
+      <span class="sc-tag">MongoDB</span>
+      <span class="sc-tag">AI / ML APIs</span>
+      <span class="sc-tag">Tailwind CSS</span>
+      <span class="sc-tag">REST APIs</span>
+      <span class="sc-tag">Push Notifications</span>
+      <span class="sc-tag">Vercel</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="sc-cta" id="scCta">
+  <div class="sc-cta-glow"></div>
+  <div class="sc-cta-inner">
+    <span class="sc-cta-tag">See it live</span>
+    <h2 class="sc-cta-h">Built for<br><span>health</span></h2>
+    <p class="sc-cta-sub">Try the AI symptom checker, explore the doctor finder, or check the prescription dashboard — it's live on Vercel now.</p>
+    <div class="sc-cta-btns">
+      <a href="https://jeevan-chakkra.vercel.app/" target="_blank" rel="noopener" class="sc-btn-p">
+        Visit Live Site
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 11.5L11.5 1.5M11.5 1.5H5.5M11.5 1.5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="../index.html#projects" class="sc-btn-g">← All Projects</a>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function () {
+  if (!window.gsap) return;
+
+  var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  tl.to('#scPills',   { opacity: 1, duration: 0.55, delay: 0.15 })
+    .from('#scPills .sc-pill', { opacity: 0, y: 14, stagger: 0.08, duration: 0.45 }, '<')
+    .from('#scW1', { yPercent: 115, duration: 0.82, ease: 'power4.out' }, '-=0.1')
+    .from('#scW2', { yPercent: 115, duration: 0.82, ease: 'power4.out' }, '-=0.68')
+    .to('#scTagline', { opacity: 1, duration: 0.6 }, '-=0.45')
+    .to('#scMetrics', { opacity: 1, duration: 0.55 }, '-=0.4')
+    .from('#scMetrics .sc-met', { opacity: 0, x: -14, stagger: 0.1, duration: 0.45 }, '<')
+    .to('#scActions', { opacity: 1, duration: 0.5 }, '-=0.3')
+    .from('#scActions > *', { opacity: 0, y: 12, stagger: 0.1, duration: 0.4 }, '<')
+    .to('#scMockup', { opacity: 1, duration: 0.1 }, '-=1.4')
+    .from('#scMockup', { x: 70, duration: 0.95, ease: 'power3.out', clearProps: 'x' }, '-=0.1');
+
+  function onEnter(id, fn, thresh) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { fn(); obs.unobserve(e.target); }
+      });
+    }, { threshold: thresh || 0.18 });
+    obs.observe(el);
+  }
+
+  onEnter('scOv', function () {
+    gsap.from('#scOv .sc-sect-tag, #scOv .sc-sect-h, #scOv .sc-ov-text p',
+      { opacity: 0, y: 28, duration: 0.6, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scOv .sc-facts', { opacity: 0, x: 36, duration: 0.7, ease: 'power3.out', delay: 0.15 });
+    gsap.from('#scOv .sc-fact', { opacity: 0, x: 24, duration: 0.5, stagger: 0.07, ease: 'power3.out', delay: 0.3 });
+  });
+
+  onEnter('scFeat', function () {
+    gsap.from('#scFeat .sc-sect-tag, #scFeat .sc-sect-h',
+      { opacity: 0, y: 22, duration: 0.55, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scFeat .sc-feat-card',
+      { opacity: 0, y: 44, duration: 0.65, stagger: 0.12, ease: 'power3.out', delay: 0.18 });
+  }, 0.15);
+
+  onEnter('scTech', function () {
+    gsap.from('#scTech .sc-sect-tag, #scTech .sc-sect-h',
+      { opacity: 0, y: 20, duration: 0.5, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scTags .sc-tag',
+      { opacity: 0, scale: 0.85, y: 10, duration: 0.42, stagger: 0.055, ease: 'back.out(1.6)', delay: 0.2 });
+  }, 0.2);
+
+  onEnter('scCta', function () {
+    gsap.from('#scCta .sc-cta-tag, #scCta .sc-cta-h, #scCta .sc-cta-sub, #scCta .sc-cta-btns',
+      { opacity: 0, y: 36, duration: 0.65, stagger: 0.13, ease: 'power3.out' });
+  }, 0.1);
+})();
+</script>
+</body>
+</html>

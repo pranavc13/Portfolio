@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GIS Urban AI Analyser — Pranav Chaturvedi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Anton&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    :root{--ac:#818cf8;--ac2:#a5b4fc}
+    *,*::before,*::after{box-sizing:border-box}
+    body{overflow-x:hidden}
+
+    .sc-back{font-family:"JetBrains Mono",monospace;font-size:13px;color:rgba(255,255,255,.5);
+      text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .2s}
+    .sc-back:hover{color:var(--ac)}
+    .sc-back svg{transition:transform .2s}
+    .sc-back:hover svg{transform:translateX(-3px)}
+
+    /* ── HERO ── */
+    .sc-hero{position:relative;min-height:100vh;display:flex;align-items:center;
+      padding:120px 0 80px;overflow:hidden}
+    .sc-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+    .sc-dots{position:absolute;inset:0;
+      background-image:radial-gradient(circle,rgba(255,255,255,.05) 1px,transparent 1px);
+      background-size:28px 28px;
+      -webkit-mask-image:radial-gradient(ellipse at 35% 45%,black 15%,transparent 68%);
+      mask-image:radial-gradient(ellipse at 35% 45%,black 15%,transparent 68%)}
+    .sc-glow-r{position:absolute;width:700px;height:700px;top:-200px;right:-140px;border-radius:50%;
+      background:radial-gradient(circle,rgba(129,140,248,.18) 0%,transparent 62%);filter:blur(72px)}
+    .sc-glow-l{position:absolute;width:380px;height:380px;bottom:-80px;left:-60px;border-radius:50%;
+      background:radial-gradient(circle,rgba(129,140,248,.1) 0%,transparent 62%);filter:blur(80px)}
+
+    .sc-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;
+      gap:56px;align-items:center;max-width:1240px;margin:0 auto;padding:0 44px;width:100%}
+
+    .sc-pills{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap;opacity:0}
+    .sc-pill{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2px;
+      text-transform:uppercase;padding:6px 14px;border-radius:999px;
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5)}
+    .sc-pill-ac{color:var(--ac);border-color:rgba(129,140,248,.35);background:rgba(129,140,248,.08)}
+
+    .sc-title-wrap{margin-bottom:22px}
+    .sc-clip{overflow:hidden;line-height:1;display:block}
+    .sc-word{display:inline-block;font-family:"Anton",sans-serif;font-weight:400;
+      font-size:clamp(56px,7.5vw,100px);letter-spacing:-2px;text-transform:uppercase;
+      line-height:.9;color:#fff}
+    .sc-word-grad{background:linear-gradient(90deg,var(--ac) 0%,var(--ac2) 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+
+    .sc-tagline{font-size:17px;color:rgba(255,255,255,.56);line-height:1.75;
+      max-width:440px;margin-bottom:40px;opacity:0}
+
+    .sc-metrics{display:flex;gap:36px;margin-bottom:40px;flex-wrap:wrap;opacity:0}
+    .sc-met{border-left:1px solid rgba(129,140,248,.35);padding-left:16px}
+    .sc-met-val{display:block;font-family:"Space Grotesk",sans-serif;font-size:34px;
+      font-weight:700;color:var(--ac);line-height:1;letter-spacing:-1px}
+    .sc-met-lbl{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;
+      letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:5px}
+
+    .sc-actions{display:flex;gap:14px;flex-wrap:wrap;opacity:0}
+    .sc-btn-p{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600;
+      padding:13px 28px;border-radius:10px;background:var(--ac);color:#06060c;
+      text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:.22s}
+    .sc-btn-p:hover{background:var(--ac2);transform:translateY(-2px);box-shadow:0 12px 32px rgba(129,140,248,.3)}
+    .sc-btn-g{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600;
+      padding:13px 24px;border-radius:10px;border:1px solid rgba(255,255,255,.15);
+      color:rgba(255,255,255,.65);text-decoration:none;transition:.22s}
+    .sc-btn-g:hover{border-color:rgba(129,140,248,.5);color:var(--ac);transform:translateY(-2px)}
+
+    /* ── TERMINAL MOCKUP ── */
+    .sc-terminal-wrap{opacity:0}
+    .sc-terminal{border-radius:14px;background:#090b12;
+      border:1px solid rgba(255,255,255,.1);overflow:hidden;
+      box-shadow:0 48px 110px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.05),
+        inset 0 1px 0 rgba(255,255,255,.07)}
+    .sc-term-bar{height:36px;background:#07080f;display:flex;align-items:center;
+      padding:0 14px;gap:7px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .sc-tdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .sc-tdot:nth-child(1){background:#ff5f56}
+    .sc-tdot:nth-child(2){background:#ffbd2e}
+    .sc-tdot:nth-child(3){background:#27c93f}
+    .sc-term-title{flex:1;text-align:center;font-family:"JetBrains Mono",monospace;
+      font-size:10.5px;color:rgba(255,255,255,.28)}
+    .sc-term-body{padding:18px 22px;font-family:"JetBrains Mono",monospace;font-size:12.5px;
+      line-height:1.7;min-height:320px}
+    .sc-line{display:block}
+    .sc-prompt{color:var(--ac);margin-right:8px}
+    .sc-cmd{color:#fff}
+    .sc-dim{color:rgba(255,255,255,.32)}
+    .sc-ok{color:#4ade80}
+    .sc-cls-u{color:#818cf8}
+    .sc-cls-v{color:#4ade80}
+    .sc-cls-b{color:#fbbf24}
+    .sc-cls-w{color:#38bdf8}
+    .sc-cls-i{color:#f87171}
+    .sc-cls-a{color:#a7f3d0}
+    .sc-cursor{display:inline-block;width:8px;height:14px;background:var(--ac);
+      vertical-align:middle;margin-left:2px;animation:blink .9s step-end infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    .sc-spacer{height:8px}
+
+    /* ── DIVIDER ── */
+    .sc-divider{height:1px;max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-divider-line{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)}
+
+    /* ── SECTIONS ── */
+    .sc-overview{padding:96px 0;background:linear-gradient(180deg,#06060c 0%,#080b14 50%,#06060c 100%)}
+    .sc-ov-inner{max-width:1240px;margin:0 auto;padding:0 44px;
+      display:grid;grid-template-columns:1.25fr 1fr;gap:80px;align-items:start}
+    .sc-sect-tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2.5px;
+      text-transform:uppercase;color:var(--ac);display:block;margin-bottom:14px;opacity:.85}
+    .sc-sect-h{font-family:"Space Grotesk",sans-serif;font-size:clamp(26px,3.8vw,40px);
+      font-weight:700;letter-spacing:-1px;color:#fff;margin-bottom:24px;line-height:1.1}
+    .sc-ov-text p{font-size:16.5px;color:rgba(255,255,255,.56);line-height:1.82;margin-bottom:18px}
+    .sc-ov-text p strong{color:#fff;font-weight:600}
+
+    .sc-facts{border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);overflow:hidden}
+    .sc-fact{display:flex;justify-content:space-between;align-items:baseline;
+      padding:16px 24px;border-bottom:1px solid rgba(255,255,255,.05)}
+    .sc-fact:last-child{border-bottom:none}
+    .sc-fact-k{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:1.2px;
+      text-transform:uppercase;color:rgba(255,255,255,.35)}
+    .sc-fact-v{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600;
+      color:rgba(255,255,255,.85);text-align:right;max-width:200px}
+
+    /* ── ARCH ── */
+    .sc-arch{padding:72px 0;border-top:1px solid rgba(255,255,255,.05)}
+    .sc-arch-inner{max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-arch-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-top:40px;position:relative}
+    .sc-arch-row::before{content:'';position:absolute;top:32px;left:calc(33.33% + 20px);
+      right:calc(33.33% + 20px);height:1px;background:linear-gradient(90deg,rgba(129,140,248,.4),rgba(129,140,248,.4));
+      z-index:0}
+    .sc-arch-item{padding:0 24px;position:relative;z-index:1}
+    .sc-arch-item:first-child{padding-left:0}
+    .sc-arch-item:last-child{padding-right:0}
+    .sc-arch-ico{width:64px;height:64px;border-radius:16px;
+      background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.25);
+      display:grid;place-items:center;margin-bottom:20px;color:var(--ac)}
+    .sc-arch-step{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2px;
+      text-transform:uppercase;color:var(--ac);margin-bottom:8px;opacity:.75}
+    .sc-arch-name{font-family:"Space Grotesk",sans-serif;font-size:17px;font-weight:600;
+      color:#fff;margin-bottom:8px}
+    .sc-arch-desc{font-size:14px;color:rgba(255,255,255,.45);line-height:1.65}
+    .sc-arch-arrow{position:absolute;right:-12px;top:20px;color:rgba(129,140,248,.5);z-index:2;font-size:20px}
+
+    .sc-features{padding:96px 0}
+    .sc-feat-inner{max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-feat-head{margin-bottom:52px}
+    .sc-feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .sc-feat-card{border-radius:20px;padding:32px;
+      background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+      position:relative;overflow:hidden;
+      transition:border-color .3s,transform .35s cubic-bezier(.2,0,.1,1),box-shadow .35s}
+    .sc-feat-card::after{content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(129,140,248,.08) 0%,transparent 55%);
+      opacity:0;transition:opacity .35s}
+    .sc-feat-card:hover{border-color:rgba(129,140,248,.28);transform:translateY(-5px);
+      box-shadow:0 24px 56px rgba(0,0,0,.5)}
+    .sc-feat-card:hover::after{opacity:1}
+    .sc-feat-ico{width:44px;height:44px;border-radius:12px;
+      background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);
+      display:grid;place-items:center;margin-bottom:20px;color:var(--ac)}
+    .sc-feat-num{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2px;
+      text-transform:uppercase;color:var(--ac);margin-bottom:12px;display:block;opacity:.75}
+    .sc-feat-card h4{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:600;
+      color:#fff;margin-bottom:10px}
+    .sc-feat-card p{font-size:14.5px;color:rgba(255,255,255,.5);line-height:1.68}
+
+    /* ── LAND-USE TAGS ── */
+    .sc-classes{padding:72px 0;background:linear-gradient(180deg,#06060c 0%,#080b14 50%,#06060c 100%)}
+    .sc-cls-inner{max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-cls-tags{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+    .sc-cls-tag{font-family:"JetBrains Mono",monospace;font-size:12px;padding:11px 20px;
+      border-radius:12px;border:1px solid rgba(255,255,255,.08);
+      display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.7)}
+    .sc-cls-pip{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .sc-cls-tag.urban{background:rgba(129,140,248,.08);border-color:rgba(129,140,248,.2)}
+    .sc-cls-tag.urban .sc-cls-pip{background:#818cf8}
+    .sc-cls-tag.water{background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.18)}
+    .sc-cls-tag.water .sc-cls-pip{background:#38bdf8}
+    .sc-cls-tag.veg{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.18)}
+    .sc-cls-tag.veg .sc-cls-pip{background:#10b981}
+    .sc-cls-tag.bare{background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.18)}
+    .sc-cls-tag.bare .sc-cls-pip{background:#fbbf24}
+    .sc-cls-tag.infra{background:rgba(248,113,113,.06);border-color:rgba(248,113,113,.18)}
+    .sc-cls-tag.infra .sc-cls-pip{background:#f87171}
+    .sc-cls-tag.agri{background:rgba(167,243,208,.05);border-color:rgba(167,243,208,.15)}
+    .sc-cls-tag.agri .sc-cls-pip{background:#a7f3d0}
+
+    /* ── CHALLENGE ── */
+    .sc-challenge{padding:72px 0}
+    .sc-chal-inner{max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-chal-box{border-radius:20px;padding:40px 44px;position:relative;overflow:hidden;
+      background:rgba(129,140,248,.05);border:1px solid rgba(129,140,248,.15)}
+    .sc-chal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(129,140,248,.5),transparent)}
+    .sc-chal-box p{font-size:16.5px;color:rgba(255,255,255,.58);line-height:1.82;margin:0}
+    .sc-chal-box p strong{color:#fff;font-weight:600}
+
+    .sc-tech{padding:96px 0;background:linear-gradient(180deg,#06060c 0%,#080b14 50%,#06060c 100%)}
+    .sc-tech-inner{max-width:1240px;margin:0 auto;padding:0 44px}
+    .sc-tech-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+    .sc-tag{font-family:"JetBrains Mono",monospace;font-size:12px;padding:10px 20px;
+      border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+      color:rgba(255,255,255,.65);transition:all .22s;cursor:default}
+    .sc-tag:hover{background:rgba(129,140,248,.1);border-color:rgba(129,140,248,.38);
+      color:var(--ac);transform:translateY(-2px)}
+
+    .sc-cta{padding:100px 0 120px;text-align:center;position:relative;overflow:hidden}
+    .sc-cta-glow{position:absolute;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 80%,rgba(129,140,248,.12) 0%,transparent 60%)}
+    .sc-cta-inner{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:0 44px}
+    .sc-cta-tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:3px;
+      text-transform:uppercase;color:var(--ac);display:block;margin-bottom:20px;opacity:.85}
+    .sc-cta-h{font-family:"Anton",sans-serif;font-weight:400;
+      font-size:clamp(52px,8vw,100px);text-transform:uppercase;
+      line-height:.88;letter-spacing:-2px;margin-bottom:28px;color:#fff}
+    .sc-cta-h span{background:linear-gradient(90deg,var(--ac) 0%,var(--ac2) 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+    .sc-cta-sub{font-size:17px;color:rgba(255,255,255,.5);line-height:1.75;margin-bottom:44px}
+    .sc-cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+    @media(max-width:920px){
+      .sc-hero-grid{grid-template-columns:1fr;gap:52px}
+      .sc-terminal-wrap{max-width:600px;margin:0 auto;width:100%}
+      .sc-ov-inner{grid-template-columns:1fr;gap:40px}
+      .sc-feat-grid{grid-template-columns:1fr}
+      .sc-arch-row{grid-template-columns:1fr;gap:20px}
+      .sc-arch-row::before{display:none}
+      .sc-arch-arrow{display:none}}
+    @media(max-width:600px){
+      .sc-hero-grid,.sc-ov-inner,.sc-feat-inner,.sc-tech-inner,.sc-cta-inner,
+      .sc-arch-inner,.sc-cls-inner,.sc-chal-inner{padding:0 20px}
+      .sc-divider{padding:0 20px}
+      .sc-metrics{gap:20px}}
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <a href="../index.html" class="logo">
+    <svg viewBox="0 0 40 40" fill="none">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="40" y2="40">
+        <stop offset="0" stop-color="#ffb24d"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs>
+      <path d="M6 34 L20 6 L34 34" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M12 34 L20 18 L28 34" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" opacity=".55"/>
+      <circle cx="20" cy="30" r="2.4" fill="url(#lg)"/>
+    </svg>
+    <span>PRANAV<span style="color:var(--violet)">.</span></span>
+  </a>
+  <a href="../index.html#projects" class="sc-back">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    All Projects
+  </a>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="sc-hero">
+  <div class="sc-bg">
+    <div class="sc-dots"></div>
+    <div class="sc-glow-r"></div>
+    <div class="sc-glow-l"></div>
+  </div>
+  <div class="sc-hero-grid">
+    <div>
+      <div class="sc-pills" id="scPills">
+        <span class="sc-pill">2025</span>
+        <span class="sc-pill sc-pill-ac">Computer Vision</span>
+        <span class="sc-pill">AI / ML</span>
+      </div>
+      <div class="sc-title-wrap">
+        <div class="sc-clip">
+          <span class="sc-word" id="scW1">GIS URBAN</span>
+        </div>
+        <div class="sc-clip">
+          <span class="sc-word sc-word-grad" id="scW2">ANALYSER</span>
+        </div>
+      </div>
+      <p class="sc-tagline" id="scTagline">Custom U-Net model classifying satellite imagery across 6 land-use categories — with AI-generated urban growth heatmaps and Groq-powered environmental impact reports.</p>
+      <div class="sc-metrics" id="scMetrics">
+        <div class="sc-met">
+          <span class="sc-met-val">6</span>
+          <span class="sc-met-lbl">Land-use Classes</span>
+        </div>
+        <div class="sc-met">
+          <span class="sc-met-val">U-Net</span>
+          <span class="sc-met-lbl">Architecture</span>
+        </div>
+        <div class="sc-met">
+          <span class="sc-met-val">Groq</span>
+          <span class="sc-met-lbl">Llama 4 Scout</span>
+        </div>
+      </div>
+      <div class="sc-actions" id="scActions">
+        <a href="https://github.com/pranavc13" target="_blank" rel="noopener" class="sc-btn-p">
+          View on GitHub
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 11.5L11.5 1.5M11.5 1.5H5.5M11.5 1.5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="../index.html#projects" class="sc-btn-g">← All Projects</a>
+      </div>
+    </div>
+
+    <!-- Terminal visualization instead of browser mockup -->
+    <div class="sc-terminal-wrap" id="scMockup">
+      <div class="sc-terminal">
+        <div class="sc-term-bar">
+          <span class="sc-tdot"></span>
+          <span class="sc-tdot"></span>
+          <span class="sc-tdot"></span>
+          <div class="sc-term-title">gis-analyser — python</div>
+        </div>
+        <div class="sc-term-body">
+          <span class="sc-line"><span class="sc-prompt">$</span><span class="sc-cmd"> python infer.py --input satellite.tif</span></span>
+          <span class="sc-line sc-dim">Loading U-Net architecture...</span>
+          <span class="sc-line"><span class="sc-ok">✓</span><span class="sc-dim"> Model loaded (34.2M params)</span></span>
+          <span class="sc-line sc-dim">Processing satellite tiles...</span>
+          <span class="sc-line"><span class="sc-ok">✓</span><span class="sc-dim"> Segmentation complete</span></span>
+          <span class="sc-spacer"></span>
+          <span class="sc-line sc-dim">Land-use Classification:</span>
+          <span class="sc-line"><span class="sc-cls-u">■</span><span class="sc-dim"> Urban / Built-up  </span><span style="color:#fff">████████  38.2%</span></span>
+          <span class="sc-line"><span class="sc-cls-v">■</span><span class="sc-dim"> Vegetation        </span><span style="color:#fff">██████    24.1%</span></span>
+          <span class="sc-line"><span class="sc-cls-b">■</span><span class="sc-dim"> Bare Land         </span><span style="color:#fff">█████     18.3%</span></span>
+          <span class="sc-line"><span class="sc-cls-w">■</span><span class="sc-dim"> Water Bodies      </span><span style="color:#fff">████      12.5%</span></span>
+          <span class="sc-line"><span class="sc-cls-i">■</span><span class="sc-dim"> Infrastructure    </span><span style="color:#fff">██         4.9%</span></span>
+          <span class="sc-line"><span class="sc-cls-a">■</span><span class="sc-dim"> Agricultural      </span><span style="color:#fff">█          2.0%</span></span>
+          <span class="sc-spacer"></span>
+          <span class="sc-line sc-dim">Generating heatmap... <span class="sc-ok">done</span></span>
+          <span class="sc-line sc-dim">Querying Groq Llama 4 Scout... <span class="sc-ok">done</span></span>
+          <span class="sc-line"><span class="sc-ok">✓</span><span class="sc-dim"> Report: environmental_report.json</span></span>
+          <span class="sc-line"><span class="sc-prompt">$</span> <span class="sc-cursor"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sc-divider"><div class="sc-divider-line"></div></div>
+
+<!-- ===== OVERVIEW ===== -->
+<section class="sc-overview" id="scOv">
+  <div class="sc-ov-inner">
+    <div class="sc-ov-text">
+      <span class="sc-sect-tag">Overview</span>
+      <h2 class="sc-sect-h">What is GIS Urban AI Analyser?</h2>
+      <p>GIS Urban AI Analyser is a <strong>deep learning platform for satellite imagery segmentation</strong> — trained end-to-end in Python with TensorFlow to classify every pixel in a satellite image into one of 6 land-use categories using a custom U-Net architecture.</p>
+      <p>Beyond classification, the platform generates <strong>Urban Growth Prediction Heatmaps</strong> by comparing segmentation outputs across time periods, revealing sprawl patterns and land-use shifts in quantified, visual form.</p>
+      <p>The Groq API (Llama 4 Scout) ingests the segmentation metadata and generates <strong>context-aware environmental impact reports</strong> — bridging raw computer vision output with human-readable policy recommendations.</p>
+    </div>
+    <div>
+      <div class="sc-facts">
+        <div class="sc-fact">
+          <span class="sc-fact-k">Role</span>
+          <span class="sc-fact-v">ML Engineer</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Year</span>
+          <span class="sc-fact-v">2025</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Model</span>
+          <span class="sc-fact-v">U-Net (custom, TensorFlow)</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">LLM</span>
+          <span class="sc-fact-v">Groq · Llama 4 Scout</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">API Layer</span>
+          <span class="sc-fact-v">Flask REST API</span>
+        </div>
+        <div class="sc-fact">
+          <span class="sc-fact-k">Deploy</span>
+          <span class="sc-fact-v">Docker · Hugging Face Spaces</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODEL ARCHITECTURE ===== -->
+<section class="sc-arch" id="scArch">
+  <div class="sc-arch-inner">
+    <span class="sc-sect-tag">Model Architecture</span>
+    <h2 class="sc-sect-h">How the pipeline works</h2>
+    <div class="sc-arch-row">
+      <div class="sc-arch-item">
+        <div class="sc-arch-ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6M3 15h6"/></svg>
+        </div>
+        <div class="sc-arch-step">Input</div>
+        <div class="sc-arch-name">Satellite Tiles</div>
+        <div class="sc-arch-desc">Multi-band satellite imagery preprocessed via OpenCV — normalised, tiled, and augmented for model ingestion</div>
+        <span class="sc-arch-arrow">→</span>
+      </div>
+      <div class="sc-arch-item">
+        <div class="sc-arch-ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="sc-arch-step">Model</div>
+        <div class="sc-arch-name">U-Net CNN</div>
+        <div class="sc-arch-desc">Encoder–decoder with skip connections trained on labelled land-use data. Class-weighted loss handles class imbalance</div>
+        <span class="sc-arch-arrow">→</span>
+      </div>
+      <div class="sc-arch-item">
+        <div class="sc-arch-ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </div>
+        <div class="sc-arch-step">Output</div>
+        <div class="sc-arch-name">Report + Heatmap</div>
+        <div class="sc-arch-desc">Per-pixel class mask → growth heatmap → Groq Llama generates human-readable environmental impact report</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="sc-features" id="scFeat">
+  <div class="sc-feat-inner">
+    <div class="sc-feat-head">
+      <span class="sc-sect-tag">Key Features</span>
+      <h2 class="sc-sect-h">What it does</h2>
+    </div>
+    <div class="sc-feat-grid">
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6M3 15h6"/></svg>
+        </div>
+        <span class="sc-feat-num">01</span>
+        <h4>Satellite Image Segmentation</h4>
+        <p>Custom U-Net processes satellite tiles and classifies each pixel into one of 6 distinct land-use categories with high spatial accuracy.</p>
+      </div>
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <span class="sc-feat-num">02</span>
+        <h4>Urban Growth Heatmaps</h4>
+        <p>Temporal comparison of segmentation outputs generates predictive heatmaps showing urban sprawl and land-use shifts over time.</p>
+      </div>
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </div>
+        <span class="sc-feat-num">03</span>
+        <h4>LLM Environmental Reports</h4>
+        <p>Groq API (Llama 4 Scout) ingests segmentation metadata and generates context-aware environmental impact summaries and policy recommendations.</p>
+      </div>
+      <div class="sc-feat-card">
+        <div class="sc-feat-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3M9 21h10a2 2 0 002-2v-7a2 2 0 00-2-2H9a2 2 0 00-2 2v7a2 2 0 002 2z"/></svg>
+        </div>
+        <span class="sc-feat-num">04</span>
+        <h4>Containerised & Deployed</h4>
+        <p>Fully Dockerised pipeline on Hugging Face Spaces — reproducible environment, no GPU dependency for end users via Flask REST API.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LAND-USE CLASSES ===== -->
+<section class="sc-classes" id="scCls">
+  <div class="sc-cls-inner">
+    <span class="sc-sect-tag">Classification</span>
+    <h2 class="sc-sect-h">6 land-use categories</h2>
+    <div class="sc-cls-tags">
+      <span class="sc-cls-tag urban"><span class="sc-cls-pip"></span>Urban / Built-up</span>
+      <span class="sc-cls-tag water"><span class="sc-cls-pip"></span>Water Bodies</span>
+      <span class="sc-cls-tag veg"><span class="sc-cls-pip"></span>Vegetation</span>
+      <span class="sc-cls-tag bare"><span class="sc-cls-pip"></span>Bare Land</span>
+      <span class="sc-cls-tag infra"><span class="sc-cls-pip"></span>Infrastructure</span>
+      <span class="sc-cls-tag agri"><span class="sc-cls-pip"></span>Agricultural Land</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TECHNICAL CHALLENGE ===== -->
+<section class="sc-challenge" id="scChal">
+  <div class="sc-chal-inner">
+    <span class="sc-sect-tag">Technical Challenge</span>
+    <h2 class="sc-sect-h">The hard part</h2>
+    <div class="sc-chal-box">
+      <p>The core challenge was maintaining high segmentation accuracy while minimising false positives across visually similar classes — particularly <strong>urban surfaces and bare land</strong> at lower resolutions. A custom data augmentation pipeline and <strong>class-weighted loss function</strong> addressed the class imbalance in the training dataset, significantly improving boundary precision on ambiguous satellite tiles where textures bleed across class boundaries.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TECH ===== -->
+<section class="sc-tech" id="scTech">
+  <div class="sc-tech-inner">
+    <span class="sc-sect-tag">Stack</span>
+    <h2 class="sc-sect-h">Built with</h2>
+    <div class="sc-tech-tags" id="scTags">
+      <span class="sc-tag">Python</span>
+      <span class="sc-tag">TensorFlow</span>
+      <span class="sc-tag">Flask</span>
+      <span class="sc-tag">OpenCV</span>
+      <span class="sc-tag">NumPy</span>
+      <span class="sc-tag">Matplotlib</span>
+      <span class="sc-tag">Docker</span>
+      <span class="sc-tag">Groq API</span>
+      <span class="sc-tag">Llama 4 Scout</span>
+      <span class="sc-tag">Hugging Face Spaces</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="sc-cta" id="scCta">
+  <div class="sc-cta-glow"></div>
+  <div class="sc-cta-inner">
+    <span class="sc-cta-tag">See the code</span>
+    <h2 class="sc-cta-h">Built for<br><span>cities</span></h2>
+    <p class="sc-cta-sub">Explore the U-Net implementation, the Groq integration, and the full Docker deployment on GitHub.</p>
+    <div class="sc-cta-btns">
+      <a href="https://github.com/pranavc13" target="_blank" rel="noopener" class="sc-btn-p">
+        View on GitHub
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 11.5L11.5 1.5M11.5 1.5H5.5M11.5 1.5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="../index.html#projects" class="sc-btn-g">← All Projects</a>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function () {
+  if (!window.gsap) return;
+
+  var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  tl.to('#scPills',   { opacity: 1, duration: 0.55, delay: 0.15 })
+    .from('#scPills .sc-pill', { opacity: 0, y: 14, stagger: 0.08, duration: 0.45 }, '<')
+    .from('#scW1', { yPercent: 115, duration: 0.82, ease: 'power4.out' }, '-=0.1')
+    .from('#scW2', { yPercent: 115, duration: 0.82, ease: 'power4.out' }, '-=0.68')
+    .to('#scTagline', { opacity: 1, duration: 0.6 }, '-=0.45')
+    .to('#scMetrics', { opacity: 1, duration: 0.55 }, '-=0.4')
+    .from('#scMetrics .sc-met', { opacity: 0, x: -14, stagger: 0.1, duration: 0.45 }, '<')
+    .to('#scActions', { opacity: 1, duration: 0.5 }, '-=0.3')
+    .from('#scActions > *', { opacity: 0, y: 12, stagger: 0.1, duration: 0.4 }, '<')
+    .to('#scMockup', { opacity: 1, duration: 0.1 }, '-=1.4')
+    .from('#scMockup', { x: 70, duration: 0.95, ease: 'power3.out', clearProps: 'x' }, '-=0.1');
+
+  function onEnter(id, fn, thresh) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { fn(); obs.unobserve(e.target); }
+      });
+    }, { threshold: thresh || 0.18 });
+    obs.observe(el);
+  }
+
+  onEnter('scOv', function () {
+    gsap.from('#scOv .sc-sect-tag, #scOv .sc-sect-h, #scOv .sc-ov-text p',
+      { opacity: 0, y: 28, duration: 0.6, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scOv .sc-facts', { opacity: 0, x: 36, duration: 0.7, ease: 'power3.out', delay: 0.15 });
+    gsap.from('#scOv .sc-fact', { opacity: 0, x: 24, duration: 0.5, stagger: 0.07, ease: 'power3.out', delay: 0.3 });
+  });
+
+  onEnter('scArch', function () {
+    gsap.from('#scArch .sc-sect-tag, #scArch .sc-sect-h',
+      { opacity: 0, y: 22, duration: 0.55, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scArch .sc-arch-item',
+      { opacity: 0, y: 40, duration: 0.65, stagger: 0.18, ease: 'power3.out', delay: 0.2 });
+  }, 0.15);
+
+  onEnter('scFeat', function () {
+    gsap.from('#scFeat .sc-sect-tag, #scFeat .sc-sect-h',
+      { opacity: 0, y: 22, duration: 0.55, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scFeat .sc-feat-card',
+      { opacity: 0, y: 44, duration: 0.65, stagger: 0.12, ease: 'power3.out', delay: 0.18 });
+  }, 0.15);
+
+  onEnter('scCls', function () {
+    gsap.from('#scCls .sc-sect-tag, #scCls .sc-sect-h',
+      { opacity: 0, y: 20, duration: 0.5, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scCls .sc-cls-tag',
+      { opacity: 0, scale: 0.88, y: 10, duration: 0.42, stagger: 0.07, ease: 'back.out(1.6)', delay: 0.18 });
+  }, 0.2);
+
+  onEnter('scChal', function () {
+    gsap.from('#scChal .sc-sect-tag, #scChal .sc-sect-h',
+      { opacity: 0, y: 20, duration: 0.5, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scChal .sc-chal-box',
+      { opacity: 0, y: 30, duration: 0.7, ease: 'power3.out', delay: 0.18 });
+  }, 0.2);
+
+  onEnter('scTech', function () {
+    gsap.from('#scTech .sc-sect-tag, #scTech .sc-sect-h',
+      { opacity: 0, y: 20, duration: 0.5, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('#scTags .sc-tag',
+      { opacity: 0, scale: 0.85, y: 10, duration: 0.42, stagger: 0.055, ease: 'back.out(1.6)', delay: 0.2 });
+  }, 0.2);
+
+  onEnter('scCta', function () {
+    gsap.from('#scCta .sc-cta-tag, #scCta .sc-cta-h, #scCta .sc-cta-sub, #scCta .sc-cta-btns',
+      { opacity: 0, y: 36, duration: 0.65, stagger: 0.13, ease: 'power3.out' });
+  }, 0.1);
+})();
+</script>
+</body>
+</html>
