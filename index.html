@@ -129,7 +129,7 @@
             <div class="wcard-meta">
               <span class="wcard-cat">AI Career Platform &middot; 2024</span>
               <h3 class="wcard-name">SkillCircuit</h3>
-              <div class="wcard-tags"><span class="wcard-tag">React</span><span class="wcard-tag">LangChain</span><span class="wcard-tag">GPT-4</span></div>
+              <div class="wcard-tags"><span class="wcard-tag">React</span><span class="wcard-tag">LangChain</span><span class="wcard-tag">Supabase</span><span class="wcard-tag">React Three Fiber</span></div>
             </div>
             <span class="wcard-btn">Know More →</span>
           </div>
@@ -178,6 +178,175 @@
     </div>
     <div class="work-dots" id="workDots"></div>
     </div><!-- /work-sticky-inner -->
+  </section>
+
+  <!-- ===== COMPUTER SCIENCE HUB ===== -->
+  <section id="cs-hub" class="cs-sec">
+    <canvas id="csCanvas" class="cs-canvas"></canvas>
+
+    <!-- Left: info panel -->
+    <div class="cs-panel cs-panel--left">
+      <div class="cs-label"><span class="cs-pip"></span>KNOW ABOUT</div>
+      <h2 class="cs-heading">Computer<br>Science<em class="cs-q">?</em></h2>
+      <p class="cs-sub">Explore fascinating facts, concepts, and fundamentals that power the digital world.</p>
+      <div class="cs-hint">
+        <svg width="18" height="30" viewBox="0 0 18 30" fill="none">
+          <rect x=".75" y=".75" width="16.5" height="28.5" rx="8.25" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
+          <rect x="8" y="4" width="2" height="6" rx="1" fill="#ff7a18"/>
+        </svg>
+        <span>Click on any node<br>to explore the fact</span>
+      </div>
+    </div>
+
+    <!-- Right: fact card -->
+    <div class="cs-panel cs-panel--right" id="csPanelRight">
+      <button class="cs-back" id="csBack">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to hub
+      </button>
+      <span class="cs-fact-tag">FACT</span>
+      <h3 id="csFTitle" class="cs-fact-title">—</h3>
+      <p id="csFDesc" class="cs-fact-desc"></p>
+      <ul id="csFList" class="cs-fact-list"></ul>
+      <blockquote id="csFQuote" class="cs-fact-quote"></blockquote>
+    </div>
+
+    <div class="cs-scroll-cue">
+      <span>SCROLL TO EXPLORE</span>
+      <svg width="12" height="18" viewBox="0 0 12 18" fill="none"><path d="M6 1v12M2 9l4 5 4-5" stroke="rgba(255,255,255,.35)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </section>
+
+  <!-- ===== CERTIFICATES ===== -->
+  <section id="certs" class="certs-sec">
+    <div class="wrap">
+      <div class="certs-head">
+        <div class="stacklabel"><span class="pip"></span>RECOGNITION</div>
+        <h2 class="stack-title">Certificates &amp; <em class="title-ac">Awards</em></h2>
+      </div>
+      <div class="certs-grid">
+
+        <!-- ── 1. Hackathon Finalist (priority) ── -->
+        <div class="cert-card cert-hot" data-src="assets/Certificate/HackGroundFinalist.jpg">
+          <div class="cert-icon-wrap cert-ico--hot">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H3V5h3m12 4h3V5h-3"/><path d="M6 5h12v5a6 6 0 0 1-12 0V5z"/><path d="M12 16v3"/><path d="M8 21h8"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--hot">Hackathon Finalist</span>
+          <h3 class="cert-name">HackGround 2024</h3>
+          <p class="cert-issuer">National Hackathon Competition</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 2. GSOC Contributor (priority) ── -->
+        <div class="cert-card cert-green" data-src="assets/Certificate/GSSOCCertificate.png">
+          <div class="cert-icon-wrap cert-ico--green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--green">Open Source Contributor</span>
+          <h3 class="cert-name">GirlScript Summer of Code</h3>
+          <p class="cert-issuer">GSSoC · Contributor Program</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 3. Android Club Open Source (priority) ── -->
+        <div class="cert-card cert-green" data-src="assets/Certificate/OpenSource AndroidCLub.png">
+          <div class="cert-icon-wrap cert-ico--green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--green">Open Source Contributor</span>
+          <h3 class="cert-name">Android Club</h3>
+          <p class="cert-issuer">Open Source Contributor Program</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 4. CodeFest ── -->
+        <div class="cert-card cert-hot" data-src="assets/Certificate/CodeFestCertificate.png">
+          <div class="cert-icon-wrap cert-ico--hot">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H3V5h3m12 4h3V5h-3"/><path d="M6 5h12v5a6 6 0 0 1-12 0V5z"/><path d="M12 16v3"/><path d="M8 21h8"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--hot">Hackathon</span>
+          <h3 class="cert-name">CodeFest</h3>
+          <p class="cert-issuer">Hackathon Competition</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 5. Trinity College (distinction) ── -->
+        <div class="cert-card cert-gold" data-src="assets/Certificate/TrinityCollege_Keyboard Exam distinction result(1).pdf" data-pdf="true">
+          <div class="cert-icon-wrap cert-ico--gold">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--gold">Distinction</span>
+          <h3 class="cert-name">Trinity College London</h3>
+          <p class="cert-issuer">Keyboard Exam · Grade Distinction</p>
+          <div class="cert-cta">View Result<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 6. Vinyasa Code ── -->
+        <div class="cert-card cert-green" data-src="assets/Certificate/VinyasaCodeCertificate.png">
+          <div class="cert-icon-wrap cert-ico--green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--green">Open Source Contributor</span>
+          <h3 class="cert-name">Vinyasa Summer of Code</h3>
+          <p class="cert-issuer">Open Source Contribution</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 7. Johns Hopkins ── -->
+        <div class="cert-card cert-hot" data-src="assets/Certificate/JohnHopkinsCertificate.png">
+          <div class="cert-icon-wrap cert-ico--hot">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H3V5h3m12 4h3V5h-3"/><path d="M6 5h12v5a6 6 0 0 1-12 0V5z"/><path d="M12 16v3"/><path d="M8 21h8"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--hot">Health Hackathon</span>
+          <h3 class="cert-name">Johns Hopkins University</h3>
+          <p class="cert-issuer">Health Hackathon · Johns Hopkins</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 8. Postman ── -->
+        <div class="cert-card" data-src="assets/Certificate/PostmanCertificate.jpg">
+          <div class="cert-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+          <span class="cert-tag">Certification</span>
+          <h3 class="cert-name">Postman API Fundamentals</h3>
+          <p class="cert-issuer">Student Expert Program · Postman</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 9. HackerRank ── -->
+        <div class="cert-card" data-src="assets/Certificate/ProblemSolvingHackerRank.jpg">
+          <div class="cert-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <span class="cert-tag">Problem Solving</span>
+          <h3 class="cert-name">HackerRank</h3>
+          <p class="cert-issuer">Problem Solving Certification</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <!-- ── 10. Startup ── -->
+        <div class="cert-card cert-green" data-src="assets/Certificate/StartUpCertificate.png">
+          <div class="cert-icon-wrap cert-ico--green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+          </div>
+          <span class="cert-tag cert-tag--green">Entrepreneurship</span>
+          <h3 class="cert-name">Startup Program</h3>
+          <p class="cert-issuer">Entrepreneurship Certificate</p>
+          <div class="cert-cta">View Certificate<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+      </div><!-- /certs-grid -->
+    </div><!-- /wrap -->
+
+    <!-- Lightbox -->
+    <div class="cert-lb" id="certLb" aria-hidden="true">
+      <div class="cert-lb-bg" id="certLbBg"></div>
+      <div class="cert-lb-inner">
+        <button class="cert-lb-close" id="certLbClose" aria-label="Close">&#x2715;</button>
+        <img id="certLbImg" src="" alt="" draggable="false">
+      </div>
+    </div>
   </section>
 
   <!-- ===== SOCIAL RAIL ===== -->
@@ -256,5 +425,59 @@
 <script src="js/config.js"></script>
 <script src="js/chatbot.js"></script>
 <script src="js/projects.js"></script>
+<script src="js/cs-section.js"></script>
+<script>
+/* ── Certificate lightbox ── */
+(function () {
+  var lb     = document.getElementById('certLb');
+  var lbImg  = document.getElementById('certLbImg');
+  var lbBg   = document.getElementById('certLbBg');
+  var lbClose= document.getElementById('certLbClose');
+  if (!lb) return;
+
+  function open(src, alt) {
+    lbImg.src = src;
+    lbImg.alt = alt || '';
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function close() {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    setTimeout(function () { lbImg.src = ''; }, 300);
+  }
+
+  document.querySelectorAll('.cert-card').forEach(function (card, i) {
+    /* Watermark number */
+    var num = document.createElement('div');
+    num.className = 'cert-num';
+    num.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+    card.appendChild(num);
+
+    /* Cursor-tracking glow — updates --mx / --my on the card */
+    card.addEventListener('mousemove', function (e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width  * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top)  / r.height * 100) + '%');
+    });
+
+    card.addEventListener('click', function () {
+      if (card.dataset.pdf === 'true') {
+        window.open(card.dataset.src, '_blank');
+      } else {
+        open(card.dataset.src, card.querySelector('.cert-name').textContent);
+      }
+    });
+  });
+
+  lbBg.addEventListener('click', close);
+  lbClose.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') close();
+  });
+})();
+</script>
 </body>
 </html>
