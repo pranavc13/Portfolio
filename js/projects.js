@@ -218,33 +218,6 @@
     }
   }
 
-  /* ── GitHub card animated counters ─────────────────────── */
-  var ghCard     = section.querySelector('.wcard--gh');
-  var ghCounters = ghCard ? ghCard.querySelectorAll('.gh-stat-num[data-target]') : [];
-  if (ghCounters.length) {
-    var cntFired = false;
-    var cntObs   = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && !cntFired) {
-          cntFired = true;
-          ghCounters.forEach(function (el) {
-            var target = parseInt(el.getAttribute('data-target'), 10);
-            var start  = performance.now();
-            var dur    = 1600;
-            (function tick() {
-              var now = performance.now();
-              var t   = Math.min(1, (now - start) / dur);
-              var val = Math.round((1 - Math.pow(1 - t, 3)) * target);
-              el.textContent = val;
-              if (t < 1) requestAnimationFrame(tick);
-            })();
-          });
-        }
-      });
-    }, { threshold: 0.25 });
-    cntObs.observe(ghCard);
-  }
-
   /* ── GSAP entrance animations ───────────────────────────── */
   if (window.gsap) {
     /* Header: stagger label → title → nav */
