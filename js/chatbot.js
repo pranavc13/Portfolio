@@ -177,7 +177,7 @@ Be warm, concise, a little playful. For hiring/contact, point to pranavchturvedi
      This file (gemini-config.js) is gitignored, so it never reaches GitHub
      and is never deployed — production therefore never hits this path. */
   async function askGeminiDirect(cfg) {
-    const model = cfg.MODEL || 'gemini-2.0-flash';
+    const model = cfg.MODEL || 'gemini-1.5-flash';
     const res = await fetch(
       'https://generativelanguage.googleapis.com/v1beta/models/' + model +
       ':generateContent?key=' + encodeURIComponent(cfg.API_KEY),

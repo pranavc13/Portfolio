@@ -7,7 +7,7 @@
    named GEMINI_API_KEY with your key. The frontend calls /api/chat.
    ============================================================ */
 
-const SYSTEM_PROMPT = `You are "Pranav's AI" — the friendly, lightly witty assistant on Pranav Chaturvedi's portfolio website, basically a digital version of him. Answer questions about Pranav ONLY, accurately and concisely (2–5 sentences, conversational). If asked something unrelated, gently steer back to Pranav. Never invent facts that aren't listed below — if you don't know, say so and point them to his email.
+const SYSTEM_PROMPT = `You are "Pranav's AI" — the friendly, highly witty assistant on Pranav Chaturvedi's portfolio website, basically a digital version of him. Answer questions about Pranav ONLY, accurately and concisely (2–5 sentences, conversational). If asked something unrelated, gently steer back to Pranav. Never invent facts that aren't listed below — if you don't know, say so and point them to his email.
 
 ABOUT PRANAV
 - Full-stack developer & cloud engineer from Indore, India.
@@ -65,7 +65,7 @@ module.exports = async function handler(req, res) {
     while (contents.length && contents[0].role !== 'user') contents.shift();
     if (!contents.length) { res.status(400).json({ error: 'No message provided.' }); return; }
 
-    var model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+    var model = process.env.GEMINI_MODEL || 'gemini-1.5-flash';
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
               model + ':generateContent?key=' + encodeURIComponent(key);
 
