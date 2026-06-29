@@ -37,8 +37,15 @@
     </svg>
     <span>PRANAV<span style="color:var(--violet)">.</span></span>
   </a>
-  <nav class="nav-links"></nav>
-  <a href="mailto:pranavchturvedi18@gmail.com" class="nav-cta">Get in touch</a>
+  <nav class="nav-links">
+    <a href="#top">Home</a>
+    <a href="#" data-open-about>About</a>
+    <a href="#projects">Projects</a>
+    <a href="#cs-hub">The Lab</a>
+    <a href="#certs">Certificates</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a href="#" class="nav-cta" id="navCta">Get in Touch</a>
 </header>
 
 <main id="top">
@@ -349,23 +356,99 @@
     </div>
   </section>
 
-  <!-- ===== SOCIAL RAIL ===== -->
-  <div class="rail">
-    <a href="#" data-link="linkedin" aria-label="LinkedIn" title="LinkedIn">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM3 8.75h4V21H3V8.75zM9 8.75h3.8v1.7h.05A4.16 4.16 0 0116.55 8.5c3.96 0 4.7 2.6 4.7 5.98V21h-4v-5.87c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.53-2.25 3.1V21H9V8.75z"/></svg>
-    </a>
-    <a href="#" data-link="github" aria-label="GitHub" title="GitHub">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.96 0-1.1.39-1.99 1.03-2.69-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.58 9.58 0 0112 7.43c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.86-2.34 4.71-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10.25 10.25 0 0022 12.25C22 6.58 17.52 2 12 2z"/></svg>
-    </a>
-    <a href="#" data-link="leetcode" aria-label="LeetCode" title="LeetCode">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.48 0a1.37 1.37 0 00-.96.41L7.39 5.66 3.8 9.25a1.37 1.37 0 000 1.93l.48.49a1.37 1.37 0 001.93 0l3.14-3.14 4.57-4.57 3.16 3.16-7.22 7.22H3.43a1.37 1.37 0 000 2.74h6.9l-3.2 3.2a1.37 1.37 0 000 1.93l.49.49a1.37 1.37 0 001.93 0l4.55-4.55 5.27-5.27a1.37 1.37 0 000-1.93L13.48 0z"/></svg>
-    </a>
-    <a href="mailto:pranavchturvedi18@gmail.com" aria-label="Email" title="Email">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-    </a>
-  </div>
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="contact-sec">
+    <div class="contact-inner">
+
+      <!-- Feather pen -->
+      <div class="feather-float">
+        <img src="assets/img/Feather.png" alt="" aria-hidden="true" class="feather-img">
+        <svg width="104" height="40" viewBox="0 0 104 40" fill="none" aria-hidden="true" class="pen-flourish">
+          <path class="flourish-path" d="M5 32 Q22 5 52 18 Q76 30 99 11" stroke="#ff7a18" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+
+      <!-- Heading -->
+      <h2 class="contact-h">
+        INTERESTED IN<br>
+        WORKING <em class="contact-em">TOGETHER?</em>
+      </h2>
+
+      <!-- Pill CTA -->
+      <a href="mailto:pranavchturvedi18@gmail.com" class="contact-pill">
+        <span class="contact-pill-dot"></span>Get in Touch
+      </a>
+
+    </div><!-- /contact-inner -->
+
+    <!-- Bottom bar: line + cat on line + socials to extreme right -->
+    <div class="contact-bar">
+      <div class="cbar-cat">
+        <object data="assets/img/Loader cat papernest.svg" type="image/svg+xml"
+                class="cbar-cat-img" aria-label="Animated cat"></object>
+      </div>
+      <nav class="cbar-socials" aria-label="Social links">
+        <a href="https://github.com/pranavc13" target="_blank" rel="noopener" class="cbar-soc">GitHub</a>
+        <span class="cbar-sep">|</span>
+        <a href="https://www.linkedin.com/in/pranav-chaturvedi-a961a12ba/" target="_blank" rel="noopener" class="cbar-soc">LinkedIn</a>
+        <span class="cbar-sep">|</span>
+        <a href="https://leetcode.com/u/pranav_c4/" target="_blank" rel="noopener" class="cbar-soc">LeetCode</a>
+      </nav>
+    </div>
+
+  </section>
 
 </main>
+
+
+<!-- ===== CONTACT MODAL ===== -->
+<div class="cm-overlay" id="contactModal" aria-hidden="true" role="dialog" aria-labelledby="cmTitle">
+  <div class="cm-backdrop" id="cmBackdrop"></div>
+  <div class="cm-card">
+    <button class="cm-close" id="cmClose" aria-label="Close">&#x2715;</button>
+
+    <div class="cm-head">
+      <div class="cm-avatar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <h3 class="cm-title" id="cmTitle">Let's Work Together</h3>
+      <p class="cm-sub">Got a project, opportunity, or just want to say hi? I'd love to hear from you.</p>
+    </div>
+
+    <form class="cm-form" id="contactForm" novalidate>
+      <div class="cm-row">
+        <div class="cm-field">
+          <label for="cmName">Your Name</label>
+          <input type="text" id="cmName" name="name" placeholder="Pranav Kumar" autocomplete="name" required>
+        </div>
+        <div class="cm-field">
+          <label for="cmEmail">Email Address</label>
+          <input type="email" id="cmEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+      </div>
+      <div class="cm-field">
+        <label for="cmSubject">Subject</label>
+        <input type="text" id="cmSubject" name="subject" placeholder="What's this about?">
+      </div>
+      <div class="cm-field">
+        <label for="cmMsg">Message</label>
+        <textarea id="cmMsg" name="message" rows="4" placeholder="Tell me about your project, idea, or question…" required></textarea>
+      </div>
+      <button type="submit" class="cm-submit" id="cmSubmit">
+        <span class="cm-submit-text">Send Message</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+
+    <div class="cm-success" id="cmSuccess" hidden>
+      <div class="cm-success-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h4>Message sent!</h4>
+      <p>Thanks for reaching out. I'll get back to you shortly.</p>
+    </div>
+  </div>
+</div>
 
 <!-- ===== ABOUT MODAL ===== -->
 <div class="modal" id="aboutModal" aria-hidden="true">
@@ -477,6 +560,122 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') close();
   });
+})();
+</script>
+<script>
+/* ── Contact modal + nav About link ── */
+(function () {
+  var modal    = document.getElementById('contactModal');
+  var backdrop = document.getElementById('cmBackdrop');
+  var closeBtn = document.getElementById('cmClose');
+  var form     = document.getElementById('contactForm');
+  var successEl= document.getElementById('cmSuccess');
+  if (!modal) return;
+
+  function openModal() {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    form.hidden = false;
+    successEl.hidden = true;
+    form.reset();
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  /* Both "Get in Touch" triggers */
+  document.querySelectorAll('#navCta, .contact-pill').forEach(function (btn) {
+    btn.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+  });
+
+  /* Nav "About" → open about modal */
+  var aboutLink = document.querySelector('[data-open-about]');
+  if (aboutLink) {
+    aboutLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      var ab = document.getElementById('aboutBtn');
+      if (ab) ab.click();
+    });
+  }
+
+  backdrop.addEventListener('click', closeModal);
+  closeBtn.addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  /* Form submission — tries Formspree, falls back to mailto */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn      = document.getElementById('cmSubmit');
+    var btnText  = btn.querySelector('.cm-submit-text');
+    var name     = document.getElementById('cmName').value.trim();
+    var email    = document.getElementById('cmEmail').value.trim();
+    var subject  = document.getElementById('cmSubject').value.trim() || 'Portfolio Contact';
+    var message  = document.getElementById('cmMsg').value.trim();
+
+    btn.disabled = true;
+    btnText.textContent = 'Sending…';
+
+    /* ── Replace YOUR_FORM_ID with your Formspree endpoint (formspree.io) ── */
+    var endpoint = 'https://formspree.io/f/YOUR_FORM_ID';
+    var useFallback = endpoint.indexOf('YOUR_FORM_ID') !== -1;
+
+    function showSuccess() {
+      form.hidden = true;
+      successEl.hidden = false;
+      setTimeout(closeModal, 3200);
+    }
+    function fallback() {
+      var body = 'Name: ' + name + '\nEmail: ' + email + '\n\n' + message;
+      window.open(
+        'mailto:pranavchturvedi18@gmail.com' +
+        '?subject=' + encodeURIComponent(subject) +
+        '&body='    + encodeURIComponent(body),
+        '_blank'
+      );
+      showSuccess();
+    }
+
+    if (useFallback) {
+      fallback();
+      btn.disabled = false;
+      btnText.textContent = 'Send Message';
+      return;
+    }
+
+    fetch(endpoint, {
+      method: 'POST',
+      body: JSON.stringify({ name: name, email: email, subject: subject, message: message }),
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+    }).then(function (res) {
+      if (res.ok) { showSuccess(); } else { fallback(); }
+    }).catch(function () { fallback(); })
+      .finally(function () { btn.disabled = false; btnText.textContent = 'Send Message'; });
+  });
+})();
+</script>
+
+<script>
+/* Strip the white background fills from the cat SVG so it renders transparently */
+(function () {
+  var obj = document.querySelector('.cbar-cat-img');
+  if (!obj) return;
+  function stripBg() {
+    try {
+      var doc = obj.contentDocument;
+      if (!doc) return;
+      doc.querySelectorAll('path[fill="#FEFEFE"],path[fill="#fefefe"]').forEach(function (p) {
+        p.setAttribute('fill', 'none');
+      });
+    } catch (e) {}
+  }
+  obj.addEventListener('load', stripBg);
+  /* If already loaded (cached) */
+  if (obj.contentDocument && obj.contentDocument.readyState !== 'loading') stripBg();
 })();
 </script>
 </body>

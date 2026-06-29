@@ -773,6 +773,205 @@
     .nav-cta{display:none}
     section{padding:90px 0}
   }
+  /* ---------- CONTACT SECTION ---------- */
+  .contact-sec{
+    background:var(--bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:44px 44px;
+    padding:120px 0 0}
+  .contact-inner{
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;gap:0}
+
+  .feather-float{
+    display:flex;flex-direction:column;align-items:center;
+    animation:feather-bob 3.2s ease-in-out infinite;margin-bottom:30px}
+  @keyframes feather-bob{
+    0%,100%{transform:translateY(0) rotate(-4deg)}
+    50%{transform:translateY(-10px) rotate(-2deg)}}
+  .feather-quill{filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+  .flourish-path{
+    stroke-dasharray:160;stroke-dashoffset:160;
+    animation:draw-flourish 1.4s cubic-bezier(.4,0,.2,1) forwards .6s}
+  @keyframes draw-flourish{to{stroke-dashoffset:0}}
+
+  .contact-h{
+    font-family:"Anton",sans-serif;
+    font-size:clamp(48px,8vw,106px);
+    line-height:.96;letter-spacing:-1px;
+    color:rgba(255,255,255,.92);
+    margin:0 0 36px;font-style:normal}
+  .contact-em{
+    font-style:normal;
+    background:linear-gradient(90deg,#ff7a18,#ff9e2c);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+  .contact-pill{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 30px;border-radius:999px;
+    border:1.5px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.05);
+    color:rgba(255,255,255,.8);
+    font-family:"Space Grotesk",sans-serif;font-size:15px;font-weight:500;
+    letter-spacing:.3px;text-decoration:none;
+    transition:background .28s,border-color .28s,color .28s,transform .28s;
+    margin-bottom:52px}
+  .contact-pill:hover{
+    background:rgba(255,122,24,.08);border-color:rgba(255,122,24,.5);
+    color:#ff9e2c;transform:translateY(-2px)}
+  .contact-pill-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:rgba(255,122,24,.75);flex-shrink:0;
+    animation:dot-pulse 1.8s ease-in-out infinite}
+  @keyframes dot-pulse{
+    0%,100%{opacity:.6;transform:scale(1)}
+    50%{opacity:1;transform:scale(1.35)}}
+
+  /* ---------- CONTACT BOTTOM BAR ---------- */
+  .contact-bar{
+    position:relative;
+    border-top:1px solid rgba(255,255,255,.1);
+    display:flex;
+    align-items:center;
+    justify-content:flex-end; /* socials hug the right edge */
+    padding:18px 48px 44px;
+    margin-top:32px}
+
+  /* Cat sits on the border line — right side, feet at the line */
+  .cbar-cat{
+    position:absolute;
+    right:340px;
+    top:0;
+    transform:translateY(-72%)} /* feet at line, body extends above */
+  .cbar-cat-img{
+    width:150px;height:113px; /* 150×1200/1600 keeps intrinsic ratio */
+    display:block;overflow:hidden}
+
+  .cbar-socials{
+    display:flex;align-items:center;gap:6px}
+  .cbar-soc{
+    font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:500;
+    color:rgba(255,255,255,.4);text-decoration:none;
+    padding:4px 8px;
+    transition:color .22s}
+  .cbar-soc:hover{color:rgba(255,255,255,.9)}
+  .cbar-sep{color:rgba(255,255,255,.14);font-size:16px;user-select:none;padding:0 2px}
+
+  /* Feather image */
+  .feather-img{width:72px;height:auto;object-fit:contain;
+    filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+
+  /* Cat GIF */
+  .cat-gif{width:220px;height:auto;display:block;
+    filter:drop-shadow(0 8px 24px rgba(0,0,0,.4))}
+
+  /* Nav wave letter */
+  .nl-char{display:inline-block}
+  @keyframes nav-letter-wave{
+    0%{transform:translateY(0)}
+    35%{transform:translateY(-5px)}
+    65%{transform:translateY(2px)}
+    100%{transform:translateY(0)}}
+
+  /* ---------- CONTACT MODAL ---------- */
+  .cm-overlay{
+    position:fixed;inset:0;z-index:300;
+    display:flex;align-items:center;justify-content:center;
+    visibility:hidden;opacity:0;
+    transition:opacity .32s ease,visibility .32s ease}
+  .cm-overlay.open{visibility:visible;opacity:1}
+
+  .cm-backdrop{
+    position:absolute;inset:0;
+    background:rgba(4,3,2,.88);backdrop-filter:blur(14px);cursor:pointer}
+
+  .cm-card{
+    position:relative;z-index:1;
+    width:min(540px,92vw);max-height:90vh;overflow-y:auto;
+    background:#111009;
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:24px;padding:36px 34px 30px;
+    box-shadow:0 40px 90px rgba(0,0,0,.75),0 0 0 1px rgba(255,122,24,.08);
+    transform:translateY(24px) scale(.96);
+    transition:transform .36s cubic-bezier(.25,.46,.45,.94)}
+  .cm-overlay.open .cm-card{transform:translateY(0) scale(1)}
+
+  .cm-close{
+    position:absolute;top:18px;right:18px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    color:rgba(255,255,255,.6);width:34px;height:34px;border-radius:50%;
+    font-size:16px;cursor:pointer;display:grid;place-items:center;
+    transition:background .2s,color .2s}
+  .cm-close:hover{background:rgba(255,122,24,.15);color:#ff9e2c;border-color:rgba(255,122,24,.3)}
+
+  .cm-head{text-align:center;margin-bottom:26px}
+  .cm-avatar{
+    width:48px;height:48px;border-radius:14px;margin:0 auto 14px;
+    background:rgba(255,122,24,.12);color:#ff7a18;
+    display:grid;place-items:center;
+    box-shadow:0 0 0 6px rgba(255,122,24,.06)}
+  .cm-title{font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:700;color:rgba(255,255,255,.92);margin:0 0 7px}
+  .cm-sub{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:rgba(255,255,255,.35);margin:0;line-height:1.6}
+
+  .cm-form{display:flex;flex-direction:column;gap:14px}
+  .cm-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  .cm-field{display:flex;flex-direction:column;gap:5px}
+  .cm-field label{
+    font-family:"JetBrains Mono",monospace;font-size:10px;
+    letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+  .cm-field input,.cm-field textarea{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;padding:12px 15px;
+    color:rgba(255,255,255,.88);
+    font-family:"Space Grotesk",sans-serif;font-size:14px;
+    outline:none;resize:vertical;
+    transition:border-color .22s,box-shadow .22s}
+  .cm-field input::placeholder,.cm-field textarea::placeholder{color:rgba(255,255,255,.2)}
+  .cm-field input:focus,.cm-field textarea:focus{
+    border-color:rgba(255,122,24,.48);
+    box-shadow:0 0 0 3px rgba(255,122,24,.08)}
+
+  .cm-submit{
+    width:100%;margin-top:4px;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    padding:14px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,#ff7a18,#ff9e2c);
+    color:#0a0807;font-family:"Space Grotesk",sans-serif;
+    font-size:15px;font-weight:700;cursor:pointer;
+    transition:opacity .22s,transform .22s,box-shadow .22s}
+  .cm-submit:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 8px 24px rgba(255,122,24,.3)}
+  .cm-submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+  .cm-success{
+    display:flex;flex-direction:column;align-items:center;
+    gap:10px;text-align:center;padding:20px 0 8px}
+  .cm-success-icon{
+    width:56px;height:56px;border-radius:50%;
+    background:rgba(16,185,129,.1);color:#34d399;
+    display:grid;place-items:center;margin-bottom:6px;
+    box-shadow:0 0 0 8px rgba(16,185,129,.06)}
+  .cm-success h4{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:700;color:rgba(255,255,255,.9);margin:0}
+  .cm-success p{font-family:"JetBrains Mono",monospace;font-size:12px;color:rgba(255,255,255,.38);margin:0}
+
+  @media(max-width:520px){
+    .cm-row{grid-template-columns:1fr}
+    .cm-card{padding:28px 20px 22px}}
+
+  @media(max-width:860px){
+    .contact-h{font-size:clamp(36px,11vw,72px)}
+    .cbar-cat{right:auto;left:24px}
+    .contact-bar{padding:18px 24px 36px}}
+  @media(max-width:560px){
+    .cbar-cat{display:none}}
+  @media(max-width:480px){
+    .contact-sec{padding:80px 0 0}
+    .contact-pill{padding:12px 24px;font-size:14px}
+    .cat-svg{width:172px;height:auto}}
+
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
