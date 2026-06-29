@@ -60,6 +60,16 @@
   // Attractor point: starts centre, eases toward cursor
   const A = { x: W / 2, y: H / 2 };
 
+  /* Pure-black circle — acts as the cursor, but it's a real physics body:
+     it rides the pointer and its momentum shoves the other shapes aside.
+     Not added to `bodies` (so the attractor loop doesn't fight the cursor
+     control), but added to the world last so it collides + renders on top. */
+  const blackDot = Bodies.circle(A.x, A.y, 30, {
+    mass: 10, friction: 0, frictionAir: 0,
+    render: { fillStyle: '#000', strokeStyle: '#000', lineWidth: 0 },
+  });
+  World.add(engine.world, blackDot);
+
   /* Keep Matter mouse only to suppress wheel-scroll hijacking on the canvas */
   const mouse = Mouse.create(render.canvas);
   if (mouse.mousewheel) {
@@ -88,6 +98,18 @@
     /* Hard clamp so A can never sit outside the viewport even on resize lag */
     A.x = Math.max(0, Math.min(W, A.x));
     A.y = Math.max(0, Math.min(H, A.y));
+
+    /* Drive the black dot like a cursor: ease toward the pointer (or the
+       attractor centre when the pointer is off-canvas), and carry that
+       motion as velocity so collisions fling the surrounding shapes away. */
+    const tx = cursor.inside ? cursor.x : A.x;
+    const ty = cursor.inside ? cursor.y : A.y;
+    const px = blackDot.position.x;
+    const py = blackDot.position.y;
+    const nx = px + (tx - px) * 0.35;
+    const ny = py + (ty - py) * 0.35;
+    Body.setPosition(blackDot, { x: nx, y: ny });
+    Body.setVelocity(blackDot, { x: nx - px, y: ny - py });
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i];
       Body.applyForce(b, b.position, {

@@ -427,7 +427,7 @@
   /* ── Animation loop ─────────────────────────────────────── */
   function loop() {
     rafId     = requestAnimationFrame(loop);
-    autoRotY += 0.00012;
+    autoRotY += 0.00017;   /* ~17% faster — subtly more lively */
     render();
   }
 

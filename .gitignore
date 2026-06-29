@@ -1,0 +1,6 @@
+# EmailJS credentials — keep real keys out of version control
+js/email-config.js
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

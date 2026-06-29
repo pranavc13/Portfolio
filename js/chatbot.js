@@ -2,6 +2,7 @@
 (function () {
   const fab       = document.getElementById('chatFab');
   const panel     = document.getElementById('chatPanel');
+  const widget    = document.getElementById('chatWidget');
   const closeBtn  = document.getElementById('chatClose');
   const body      = document.getElementById('chatBody');
   const input     = document.getElementById('chatInput');
@@ -103,6 +104,7 @@
   /* ── Panel open / close ─────────────────────────────────────────────── */
   fab.onclick = function () {
     panel.classList.add('open');
+    if (widget) widget.classList.add('open'); /* lifts the cat onto the panel */
     fab.style.display = 'none';
     if (!introPlayed) {
       playIntro();
@@ -112,6 +114,7 @@
   };
   closeBtn.onclick = function () {
     panel.classList.remove('open');
+    if (widget) widget.classList.remove('open'); /* cat drops back onto the fab */
     fab.style.display = 'flex';
   };
 
