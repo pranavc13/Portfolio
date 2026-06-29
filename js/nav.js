@@ -25,6 +25,48 @@ document.querySelectorAll('.nav-links a').forEach(function (link) {
   });
 });
 
+/* ============ MOBILE MENU ============ */
+(function () {
+  const burger = document.getElementById('burger');
+  const menu   = document.getElementById('mobileMenu');
+  if (!burger || !menu) return;
+
+  function openMenu() {
+    burger.classList.add('open');
+    menu.classList.add('open');
+    burger.setAttribute('aria-expanded', 'true');
+    menu.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    burger.classList.remove('open');
+    menu.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  burger.addEventListener('click', function () {
+    if (menu.classList.contains('open')) closeMenu(); else openMenu();
+  });
+
+  /* Close on link tap; route About / Get-in-Touch to their modals */
+  menu.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      const isAbout = a.hasAttribute('data-open-about');
+      const isCta   = a.classList.contains('mm-cta');
+      if (isAbout || isCta) e.preventDefault();
+      closeMenu(); /* restore scroll first, modal re-locks it if opened */
+      if (isAbout) { const ab = document.getElementById('aboutBtn'); if (ab) ab.click(); }
+      if (isCta)   { const nc = document.getElementById('navCta');   if (nc) nc.click(); }
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && menu.classList.contains('open')) closeMenu();
+  });
+})();
+
 /* ============ REVEAL on scroll ============ */
 const io = new IntersectionObserver(function (entries) {
   entries.forEach(function (e) {
