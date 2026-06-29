@@ -485,17 +485,28 @@
     if (panelR) panelR.classList.add('cs-visible');
   }
 
+  /* Map a screen point to canvas-buffer coordinates. The buffer (canvas.width/
+     height) and the displayed size (rect) differ on phones — 100vh ≠ innerHeight
+     because of the address bar — so we must scale, or taps land off the nodes. */
+  function toCanvas(clientX, clientY) {
+    var r = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - r.left) * (canvas.width  / r.width),
+      y: (clientY - r.top)  * (canvas.height / r.height)
+    };
+  }
+
   canvas.addEventListener('click', function (e) {
-    var r   = canvas.getBoundingClientRect();
-    var hit = findFact(e.clientX - r.left, e.clientY - r.top);
+    var p   = toCanvas(e.clientX, e.clientY);
+    var hit = findFact(p.x, p.y);
     if (hit) showFact(hit.node.factIdx);
   });
 
   canvas.addEventListener('touchend', function (e) {
     var t   = e.changedTouches[0];
-    var r   = canvas.getBoundingClientRect();
+    var p   = toCanvas(t.clientX, t.clientY);
     /* Larger hit radius for fingers than for a mouse cursor */
-    var hit = findFact(t.clientX - r.left, t.clientY - r.top, 70);
+    var hit = findFact(p.x, p.y, 70);
     if (hit) showFact(hit.node.factIdx);
   }, { passive: true });
 
@@ -508,8 +519,8 @@
   /* ── Cursor feedback ────────────────────────────────────── */
   canvas.addEventListener('mousemove', function (e) {
     if (isDrag) return;
-    var r   = canvas.getBoundingClientRect();
-    var hit = findFact(e.clientX - r.left, e.clientY - r.top);
+    var p   = toCanvas(e.clientX, e.clientY);
+    var hit = findFact(p.x, p.y);
     canvas.style.cursor = hit ? 'pointer' : 'grab';
   });
   canvas.addEventListener('mousedown', function () { canvas.style.cursor = 'grabbing'; });
