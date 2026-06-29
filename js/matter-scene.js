@@ -82,13 +82,23 @@
      report coordinates outside [0,W]×[0,H] at screen extremes — both cause
      the attractor to jump and inject a sudden burst of force into every body. */
   const cursor = { x: W / 2, y: H / 2, inside: false };
-  window.addEventListener('mousemove', function (e) {
+  function trackPoint(clientX, clientY) {
     const rect = render.canvas.getBoundingClientRect();
-    const cx   = e.clientX - rect.left;
-    const cy   = e.clientY - rect.top;
-    cursor.inside = cx >= 0 && cx <= W && cy >= 0 && cy <= H;
-    if (cursor.inside) { cursor.x = cx; cursor.y = cy; }
+    const px   = clientX - rect.left;
+    const py   = clientY - rect.top;
+    cursor.inside = px >= 0 && px <= W && py >= 0 && py <= H;
+    if (cursor.inside) { cursor.x = px; cursor.y = py; }
+  }
+  window.addEventListener('mousemove', function (e) {
+    trackPoint(e.clientX, e.clientY);
   });
+  /* Touch — passive so the page can still scroll past the hero */
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length) trackPoint(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchstart', function (e) {
+    if (e.touches && e.touches.length) trackPoint(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
 
   Events.on(engine, 'beforeUpdate', function () {
     if (cursor.inside) {

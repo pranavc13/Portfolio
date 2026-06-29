@@ -81,7 +81,7 @@
       <a href="https://leetcode.com/u/pranav_c4/" target="_blank" rel="noopener" aria-label="LeetCode" class="hr-ic">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M13.48 0a1.37 1.37 0 00-.96.41L7.39 5.66 3.8 9.25a1.37 1.37 0 000 1.93l.48.49a1.37 1.37 0 001.93 0l3.14-3.14 4.57-4.57 3.16 3.16-7.22 7.22H3.43a1.37 1.37 0 000 2.74h6.9l-3.2 3.2a1.37 1.37 0 000 1.93l.49.49a1.37 1.37 0 001.93 0l4.55-4.55 5.27-5.27a1.37 1.37 0 000-1.93L13.48 0z"/></svg>
       </a>
-      <a href="mailto:pranavchturvedi18@gmail.com" aria-label="Email" class="hr-ic">
+      <a href="#" data-open-contact aria-label="Email — open contact form" class="hr-ic">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
       </a>
       <span class="hr-line"></span>
@@ -668,8 +668,8 @@ window.showToast = function (msg, type) {
     document.body.style.overflow = '';
   }
 
-  /* Both "Get in Touch" triggers */
-  document.querySelectorAll('#navCta, .contact-pill').forEach(function (btn) {
+  /* All contact triggers: nav CTA, contact-section pill, hero mail icon */
+  document.querySelectorAll('#navCta, .contact-pill, [data-open-contact]').forEach(function (btn) {
     btn.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
   });
 

@@ -19,6 +19,15 @@
   var N     = cards.length;
   if (N === 0) return;
 
+  /* ── Mobile: skip the scroll-driven carousel entirely ──
+     The scroll-jacking + tall min-height traps the page scroll on phones.
+     Instead, render a simple horizontally-swipeable row (handled by CSS via
+     the .work-mobile class) so the page scrolls normally. */
+  if (window.matchMedia('(max-width: 760px)').matches) {
+    section.classList.add('work-mobile');
+    return;
+  }
+
   /* Per-card accent colors for dynamic glow */
   var CARD_COLORS = ['#ff7a18', '#10b981', '#818cf8', '#ff7a18'];
 
