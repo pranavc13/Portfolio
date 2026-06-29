@@ -440,9 +440,9 @@
        Mobile: centre it (panel moves to the top) and shrink it so the whole
        sphere fits on the narrow screen — otherwise right-side nodes fall
        off-screen and can't be tapped. */
-    cx = mobile ? W * 0.5  : W * 0.62;
+    cx = mobile ? W * 0.5  : W * 0.68;
     cy = mobile ? H * 0.54 : H * 0.5;
-    SCALE = Math.min(W, H) * (mobile ? 0.42 : 0.58);
+    SCALE = Math.min(W, H) * (mobile ? 0.54 : 0.64);
     FOV   = SCALE * 2.5;
   }
 
