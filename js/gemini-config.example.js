@@ -5,6 +5,6 @@
    Production does NOT use this file — it uses the GEMINI_API_KEY env var.
    ============================================================ */
 window.GEMINI_CONFIG = {
-  API_KEY: 'YOUR_GEMINI_API_KEY',
-  MODEL:   'gemini-2.0-flash'
+  API_KEY: 'AQ.Ab8RN6KDSv9IX3FzuGJVq0u-lDynXmk9BhFbJMUmFRG1i8U-NA',
+  MODEL:   'gemini-1.5-flash'
 };

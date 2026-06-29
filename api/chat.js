@@ -65,7 +65,7 @@ module.exports = async function handler(req, res) {
     while (contents.length && contents[0].role !== 'user') contents.shift();
     if (!contents.length) { res.status(400).json({ error: 'No message provided.' }); return; }
 
-    var model = process.env.GEMINI_MODEL || 'gemini-1.5-flash';
+    var model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
               model + ':generateContent?key=' + encodeURIComponent(key);
 
