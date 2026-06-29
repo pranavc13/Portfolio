@@ -13,8 +13,19 @@
 <!-- EmailJS SDK + credentials (js/email-config.js is gitignored) -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" crossorigin="anonymous"></script>
 <script src="js/email-config.js"></script>
-<!-- Gemini credentials for the AI assistant (js/gemini-config.js is gitignored) -->
-<script src="js/gemini-config.js"></script>
+<!-- Gemini key loads ONLY on localhost for dev testing. In production the file
+     isn't deployed (gitignored) and isn't requested, so there's no 404 — the
+     assistant uses the /api/chat serverless proxy (key in GEMINI_API_KEY). -->
+<script>
+  (function () {
+    var h = location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1' || h === '') {
+      var s = document.createElement('script');
+      s.src = 'js/gemini-config.js';
+      document.head.appendChild(s);
+    }
+  })();
+</script>
 </head>
 <body class="loading">
 

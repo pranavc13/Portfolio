@@ -1,5 +1,6 @@
-# API credentials — keep real keys out of version control
-js/email-config.js
+# Gemini key — stays local only; production uses the GEMINI_API_KEY env var
+# (read server-side in api/chat.js). EmailJS keys are public by design, so
+# email-config.js IS committed — it must ship to the browser to work.
 js/gemini-config.js
 
 # OS / editor cruft
