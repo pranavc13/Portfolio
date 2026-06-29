@@ -435,14 +435,14 @@
   function resize() {
     W  = canvas.width  = window.innerWidth;
     H  = canvas.height = window.innerHeight;
-    /* Shift center right so the network sits in the open space
-       to the right of the left info panel */
-    cx = W * 0.62;
-    cy = H * 0.5;
-    /* SCALE: ~58% of the smaller viewport dimension for near-full coverage
-       FOV: 2.5× SCALE — guarantees no behind-camera clipping for
-       satellites at max unit radius 1.75 (1.75 × SCALE × cos(rotX) < FOV) */
-    SCALE = Math.min(W, H) * 0.58;
+    var mobile = W <= 760;
+    /* Desktop: shift right into the space beside the left info panel.
+       Mobile: centre it (panel moves to the top) and shrink it so the whole
+       sphere fits on the narrow screen — otherwise right-side nodes fall
+       off-screen and can't be tapped. */
+    cx = mobile ? W * 0.5  : W * 0.62;
+    cy = mobile ? H * 0.54 : H * 0.5;
+    SCALE = Math.min(W, H) * (mobile ? 0.42 : 0.58);
     FOV   = SCALE * 2.5;
   }
 
@@ -466,8 +466,8 @@
   }, { passive: true });
 
   /* ── Click / tap → show fact ────────────────────────────── */
-  function findFact(mx, my) {
-    var best = null, bestD = 50;
+  function findFact(mx, my, radius) {
+    var best = null, bestD = radius || 50;
     allCatProj.forEach(function (c) {
       var dx = mx - c.px, dy = my - c.py;
       var d  = Math.sqrt(dx * dx + dy * dy);
@@ -494,7 +494,8 @@
   canvas.addEventListener('touchend', function (e) {
     var t   = e.changedTouches[0];
     var r   = canvas.getBoundingClientRect();
-    var hit = findFact(t.clientX - r.left, t.clientY - r.top);
+    /* Larger hit radius for fingers than for a mouse cursor */
+    var hit = findFact(t.clientX - r.left, t.clientY - r.top, 70);
     if (hit) showFact(hit.node.factIdx);
   }, { passive: true });
 

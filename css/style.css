@@ -65,9 +65,17 @@
     transition:opacity .4s ease}
   .pl-pct i{font-style:normal;color:var(--muted);margin-left:1px}
 
+  /* "Use a laptop" hint — phones only */
+  .pl-note{
+    display:none;margin:14px 0 0;
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.3px;
+    color:rgba(255,255,255,.4);text-align:center;
+    transition:opacity .4s ease}
+  @media(max-width:760px){.pl-note{display:block}}
+
   /* Fade the text out a touch before the collapse so only the line remains */
   #preloader.done .pl-word{opacity:0;transform:translateY(-8px)}
-  #preloader.done .pl-pct{opacity:0}
+  #preloader.done .pl-pct,#preloader.done .pl-note{opacity:0}
 
   /* ---------- NAV ---------- */
   header.nav{
@@ -113,8 +121,8 @@
 
   /* ---------- HERO ---------- */
   .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
-  #wrapper-canvas{position:absolute;inset:0;z-index:1}
-  #wrapper-canvas canvas{max-width:100%}
+  #wrapper-canvas{position:absolute;inset:0;z-index:1;touch-action:pan-y}
+  #wrapper-canvas canvas{max-width:100%;touch-action:pan-y}
 
   /* Vertical social rail — hero right edge, above the canvas, click-through gaps */
   .hero-rail{
@@ -250,7 +258,9 @@
     /* Let the modal scroll and anchor to top so a tall card is never clipped */
     .modal{place-items:start center;overflow-y:auto;padding:74px 14px 32px}
     .card{flex-direction:column;max-width:440px}
-    .card-media{flex:none;min-height:0;height:46vw;max-height:280px}
+    .card-media{flex:none;min-height:0;height:62vw;max-height:340px}
+    /* Keep the face in frame — anchor the crop to the top, no zoom */
+    .card-media img,.modal.open .card-media img{object-position:center top;transform:none}
     .card-body{padding:26px 22px}
   }
 
@@ -483,9 +493,11 @@
   @media(max-width:760px){
     .work-sec.work-mobile{min-height:auto !important;height:auto}
     .work-mobile .work-sticky-inner{position:static;height:auto;overflow:visible;padding:40px 0 10px}
-    .work-mobile .work-track-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
-      scroll-snap-type:x mandatory;padding-bottom:14px}
-    .work-mobile .work-track{transform:none !important;width:max-content;padding:0 20px;gap:16px;will-change:auto}
+    .work-mobile .work-track-wrap{display:block;overflow-x:auto;overflow-y:hidden;
+      -webkit-overflow-scrolling:touch;touch-action:pan-x;
+      scroll-snap-type:x proximity;padding-bottom:14px;width:100%}
+    .work-mobile .work-track{display:flex;transform:none !important;width:max-content;
+      padding:0 20px;gap:16px;will-change:auto}
     .work-mobile .wcard{flex:none;width:min(82vw,360px);height:380px;
       opacity:1 !important;transform:none !important;scroll-snap-align:center}
     .work-mobile .wnav,.work-mobile .wnav-btns,.work-mobile .work-dots,
@@ -589,7 +601,7 @@
   /* ---------- CS HUB ---------- */
   .cs-sec{position:relative;height:100vh;overflow:hidden;
     background:var(--bg);display:flex;align-items:center}
-  .cs-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .cs-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 
   /* Panels */
   .cs-panel{position:absolute;top:50%;transform:translateY(-50%);z-index:2}

@@ -76,6 +76,13 @@
     mouse.element.removeEventListener('mousewheel',    mouse.mousewheel);
     mouse.element.removeEventListener('DOMMouseScroll', mouse.mousewheel);
   }
+  /* CRITICAL for mobile: Matter's Mouse binds touch handlers that call
+     preventDefault() on touchmove — this blocks the page from scrolling over
+     the hero. Remove them; we don't drag bodies, and our own passive listeners
+     below handle the cursor effect without blocking scroll. */
+  if (mouse.mousedown) mouse.element.removeEventListener('touchstart', mouse.mousedown);
+  if (mouse.mousemove) mouse.element.removeEventListener('touchmove',  mouse.mousemove);
+  if (mouse.mouseup)   mouse.element.removeEventListener('touchend',   mouse.mouseup);
 
   /* Own cursor tracker with strict bounds clamping.
      The built-in mouse.position.x is 0 (falsy) at the left edge, and can
