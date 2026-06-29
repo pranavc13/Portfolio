@@ -1,5 +1,6 @@
-# EmailJS credentials — keep real keys out of version control
+# API credentials — keep real keys out of version control
 js/email-config.js
+js/gemini-config.js
 
 # OS / editor cruft
 .DS_Store
