@@ -1,328 +1,291 @@
-/* ============ WORK CAROUSEL (scroll-driven + premium) ============ */
+/* ============================================================================
+   WORK — ROTATING 3D BOX / CUBE  (scroll-driven)
+   ----------------------------------------------------------------------------
+   The four project panels are the FACES OF ONE SOLID BOX, not separate cards.
+   The camera (CSS `perspective` on .work-track-wrap) is fixed; scrolling
+   rotates the whole box so each face turns to the front in turn:
+
+       Face 0 (SkillCircuit)  — front  : rotateY(0)   translateZ(R)
+       Face 1 (JeevanChakra)  — right  : rotateY(90)  translateZ(R)
+       Face 2 (GIS Urban AI)  — back   : rotateY(180) translateZ(R)
+       Face 3 (GitHub)        — TOP    : rotateX(90)  translateZ(Rv)
+
+   R  = half the face WIDTH  → the three side faces form a box of width W.
+   Rv = half the face HEIGHT → the lid sits on top of that box.
+
+   Scroll drives a continuous progress `p` in [0 .. 3]:
+       p 0→1 : box yaws   0 → −90   (front  → right)   ── side faces share a
+       p 1→2 : box yaws −90 → −180  (right  → back )      vertical edge, so it
+       p 2→3 : box tilts  0 → +90   (back   → TOP  )      reads as one turning box
+   A per-frame lerp eases the rendered angle toward the scroll target for the
+   heavy, damped, "expensive" feel (no elastic overshoot). Only ONE transform
+   (on the box container) is written per frame — the faces are static.
+   ========================================================================== */
 (function () {
   'use strict';
 
-  var section  = document.getElementById('projects');
-  var track    = document.getElementById('workTrack');
-  var prev     = document.getElementById('wnavPrev');
-  var next     = document.getElementById('wnavNext');
-  var dotsEl   = document.getElementById('workDots');
-  var prog     = document.getElementById('workProg');
-  var glowEl   = document.getElementById('workActiveGlow');
-  var wcDisp   = document.getElementById('wcDisplay');
-  var ptWrap   = document.getElementById('workParticles');
-  var titleUL  = document.getElementById('workTitleUnderline');
+  var section = document.getElementById('projects');
+  var wrap    = document.getElementById('workWrap');   /* perspective camera  */
+  var box     = document.getElementById('workTrack');  /* the rotating cube   */
+  var prev    = document.getElementById('wnavPrev');
+  var next    = document.getElementById('wnavNext');
+  var dotsEl  = document.getElementById('workDots');
+  var prog    = document.getElementById('workProg');
+  var glowEl  = document.getElementById('workActiveGlow');
+  var wcDisp  = document.getElementById('wcDisplay');
+  var ptWrap  = document.getElementById('workParticles');
+  var titleUL = document.getElementById('workTitleUnderline');
 
-  if (!section || !track) return;
+  if (!section || !box || !wrap) return;
 
-  var cards = Array.from(track.querySelectorAll('.wcard'));
-  var N     = cards.length;
+  var faces = Array.prototype.slice.call(box.querySelectorAll('.wcard'));
+  var N     = faces.length;
   if (N === 0) return;
 
-  /* ── Mobile: skip the scroll-driven carousel entirely ──
-     The scroll-jacking + tall min-height traps the page scroll on phones.
-     Instead, render a simple horizontally-swipeable row (handled by CSS via
-     the .work-mobile class) so the page scrolls normally. */
+  var SIDES = N - 1;      /* faces 0..N-2 are the vertical sides (yaw)          */
+  var LAST  = N - 1;      /* final face is the TOP lid (revealed by tilt)       */
+
+  /* ── Mobile: bail out to the simple horizontal-swipe fallback ── */
   if (window.matchMedia('(max-width: 760px)').matches) {
     section.classList.add('work-mobile');
     return;
   }
 
-  /* Per-card accent colors for dynamic glow */
+  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CARD_COLORS = ['#ff7a18', '#10b981', '#818cf8', '#ff7a18'];
 
-  /* ── Scroll config ──────────────────────────────────────── */
-  var SCROLL_PER_CARD = 700;
-  var activeIdx    = 0;
-  var snapTimer    = null;
-  var isSnapping   = false;
-  var scrollRafId  = null;   /* rAF handle — cap updates to 1 per frame */
-  var cachedTop    = 0;      /* section offsetTop — re-read only on resize */
-  var cachedCardW  = 560;    /* card width — re-read only on resize */
+  /* ── Motion configuration — every magic number named ────────────────────── */
+  var CFG = {
+    scrollPerFace: 640,   /* px of scroll to rotate the box one quarter-turn    */
+    yawPerFace:    90,    /* deg the box yaws to bring the next SIDE face front */
+    tiltReveal:    90,    /* deg the box tilts to bring the TOP lid to front    */
+    depthScale:    0.5,   /* face translateZ = depthScale × its own dimension   */
+    lerp:          0.11   /* render→target easing per frame (heavy damping)     */
+  };
 
-  /* ── Hex → rgba helper ──────────────────────────────────── */
+  /* ── Layout cache — re-read only on resize ──────────────────────────────── */
+  var cachedTop = 0, faceW = 560, faceH = 400, R = 280, Rv = 200;
+
+  function layoutFaces() {
+    faceW = faces[0] ? faces[0].offsetWidth  : 560;
+    faceH = faces[0] ? faces[0].offsetHeight : 400;
+    R  = faceW * CFG.depthScale;   /* half-width  → side-face push-out          */
+    Rv = faceH * CFG.depthScale;   /* half-height → top-face push-out           */
+
+    /* Each face gets its STATIC place on the box (written once, not per frame).
+       translate(-50%,-50%) centres the face on the box origin; the rotate then
+       translateZ pushes it out to its wall so the four faces enclose a volume. */
+    faces.forEach(function (face, i) {
+      var t;
+      if (i === LAST) {
+        /* TOP lid — laid flat on top of the box (rotateX −90 → content faces up,
+           pushed up by half the HEIGHT). The extra rotateY(180) pre-cancels the
+           box's −180° yaw so the lid reads upright (not mirrored/upside-down)
+           once the box has turned through all three side faces and tilts up. */
+        t = 'translate(-50%,-50%) rotateY(180deg) rotateX(-90deg) translateZ(' + Rv.toFixed(1) + 'px)';
+        face.style.transformOrigin = '50% 50%';
+      } else {
+        /* Side wall — yawed to its quarter and pushed out by half the WIDTH */
+        t = 'translate(-50%,-50%) rotateY(' + (i * 90) + 'deg) translateZ(' + R.toFixed(1) + 'px)';
+        face.style.transformOrigin = '50% 50%';
+      }
+      face.style.transform = t;
+    });
+  }
+
+  function setupLayout() {
+    layoutFaces();
+    cachedTop = section.getBoundingClientRect().top + window.pageYOffset;
+    section.style.minHeight = (window.innerHeight + (N - 1) * CFG.scrollPerFace) + 'px';
+  }
+
+  /* ── hex → rgba (ambient glow) ──────────────────────────────────────────── */
   function hexRgba(hex, a) {
-    var r = parseInt(hex.slice(1, 3), 16);
-    var g = parseInt(hex.slice(3, 5), 16);
-    var b = parseInt(hex.slice(5, 7), 16);
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
     return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
   }
 
-  /* ── Card number labels ─────────────────────────────────── */
-  cards.forEach(function (card, i) {
-    if (!card.classList.contains('wcard--gh')) {
+  /* ── Face number labels ─────────────────────────────────────────────────── */
+  faces.forEach(function (face, i) {
+    if (!face.classList.contains('wcard--gh')) {
       var num = document.createElement('span');
-      num.className   = 'wcard-num';
+      num.className = 'wcard-num';
       num.textContent = '0' + (i + 1);
-      card.appendChild(num);
+      face.appendChild(num);
     }
   });
 
-  /* ── Dots ───────────────────────────────────────────────── */
+  /* ── Nav dots ───────────────────────────────────────────────────────────── */
   var dots = [];
   if (dotsEl) {
-    cards.forEach(function (_, i) {
+    faces.forEach(function (_, i) {
       var d = document.createElement('button');
       d.className = 'wdot' + (i === 0 ? ' active' : '');
       d.setAttribute('aria-label', 'Go to project ' + (i + 1));
-      d.addEventListener('click', function () { scrollToCard(i); });
+      d.addEventListener('click', function () { scrollToFace(i); });
       dotsEl.appendChild(d);
       dots.push(d);
     });
   }
 
-  /* ── setActive: card classes + deferred UI updates ─────── */
-  var glowTimer = null;
+  /* ── Active-face side effects: dots, counter, glow, per-face interactivity ─ */
+  var activeIdx = -1, glowTimer = null;
   function setActive(idx) {
+    if (idx === activeIdx) return;
     activeIdx = idx;
 
-    /* Card classes — only opacity + scale toggle, both compositor-only */
-    cards.forEach(function (card, i) {
-      card.classList.toggle('wcard--active',   i === idx);
-      card.classList.toggle('wcard--inactive', i !== idx);
+    faces.forEach(function (face, i) {
+      var on = i === idx;
+      face.classList.toggle('wcard--active', on);
+      face.classList.toggle('wcard--inactive', !on);
+      /* Only the face turned to the front is clickable; the others are angled
+         away, so their buttons must not intercept the pointer. */
+      face.style.pointerEvents = on ? 'auto' : 'none';
     });
 
-    /* Dots + counter + glow: deferred so they don't block the translate frame.
-       requestAnimationFrame queues them AFTER the current paint. */
-    requestAnimationFrame(function () {
-      dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
+    dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
 
-      if (wcDisp) {
-        var n = idx + 1;
-        wcDisp.textContent = (n < 10 ? '0' : '') + n + ' / ' + (N < 10 ? '0' : '') + N;
-      }
+    if (wcDisp) {
+      var n = idx + 1;
+      wcDisp.textContent = (n < 10 ? '0' : '') + n + ' / ' + (N < 10 ? '0' : '') + N;
+    }
 
-      /* Glow: debounced 150ms so it only fires when user pauses —
-         background change on a filtered element is expensive */
-      clearTimeout(glowTimer);
-      glowTimer = setTimeout(function () {
-        if (!glowEl) return;
-        var color = CARD_COLORS[Math.min(idx, CARD_COLORS.length - 1)];
-        glowEl.style.background =
-          'radial-gradient(circle,' + hexRgba(color, 0.22) + ' 0%,transparent 68%)';
-      }, 150);
+    clearTimeout(glowTimer);
+    glowTimer = setTimeout(function () {
+      if (!glowEl) return;
+      var color = CARD_COLORS[Math.min(idx, CARD_COLORS.length - 1)];
+      glowEl.style.background = 'radial-gradient(circle,' + hexRgba(color, 0.22) + ' 0%,transparent 68%)';
+    }, 120);
 
-      if (titleUL && !titleUL._shown) {
-        titleUL._shown = true;
-        titleUL.classList.add('visible');
-      }
-    });
+    if (titleUL && !titleUL._shown) { titleUL._shown = true; titleUL.classList.add('visible'); }
   }
 
-  /* ── Section sizing + layout cache ─────────────────────── */
-  function setupLayout() {
-    cachedCardW = cards[0] ? cards[0].offsetWidth : 560;
-    /* Force a layout read while we're already doing layout work */
-    cachedTop   = section.getBoundingClientRect().top + window.pageYOffset;
-    section.style.minHeight = (window.innerHeight + (N - 1) * SCROLL_PER_CARD) + 'px';
-    var pad = Math.max(20, (window.innerWidth - cachedCardW) / 2);
-    track.style.paddingLeft  = pad + 'px';
-    track.style.paddingRight = pad + 'px';
-  }
+  /* ==========================================================================
+     SCROLL → BOX ROTATION, eased per frame.
+     ======================================================================== */
+  var targetP = 0, renderP = 0, rafId = null, running = false;
 
-  /* ── Core scroll update (runs inside rAF) ───────────────── */
-  function updateFrame() {
-    scrollRafId = null;
+  function readTarget() {
     var scrolled  = window.pageYOffset - cachedTop;
-    var maxScroll = (N - 1) * SCROLL_PER_CARD;
-    var progress  = Math.max(0, Math.min(maxScroll, scrolled));
-    var targetX   = -(progress / SCROLL_PER_CARD) * (cachedCardW + 24);
+    var maxScroll = (N - 1) * CFG.scrollPerFace;
+    var clamped   = Math.max(0, Math.min(maxScroll, scrolled));
+    targetP = CFG.scrollPerFace > 0 ? clamped / CFG.scrollPerFace : 0;
 
-    /* Direct style — faster than gsap.set() in the hot path */
-    track.style.transform = 'translate3d(' + targetX + 'px,0,0)';
-
-    /* Active index — only class toggles (opacity+scale = compositor-only) */
-    var nearIdx = Math.min(N - 1, Math.round(progress / SCROLL_PER_CARD));
-    if (nearIdx !== activeIdx) setActive(nearIdx);
-
-    /* Progress bar */
     if (prog) {
-      var pct = maxScroll > 0 ? (progress / maxScroll) * 100 : 0;
+      var pct = maxScroll > 0 ? (clamped / maxScroll) * 100 : 0;
       prog.style.width = Math.min(100, pct).toFixed(1) + '%';
     }
+  }
 
-    /* Snap after pause */
-    clearTimeout(snapTimer);
-    if (!isSnapping && scrolled >= 0 && scrolled <= maxScroll) {
-      snapTimer = setTimeout(function () {
-        var snapIdx    = Math.max(0, Math.min(N - 1, Math.round(progress / SCROLL_PER_CARD)));
-        var snapTarget = cachedTop + snapIdx * SCROLL_PER_CARD;
-        if (Math.abs(window.pageYOffset - snapTarget) > 6) {
-          isSnapping = true;
-          window.scrollTo({ top: snapTarget, behavior: 'smooth' });
-          setTimeout(function () { isSnapping = false; }, 700);
-        }
-      }, 200);
+  /* Map progress → box angles.
+     • yaw  spins the box through the SIDE faces (caps at the last side)
+     • tilt only engages on the FINAL segment, lifting the top lid into view */
+  function boxTransform(p) {
+    if (REDUCED) return null;               /* handled by the flat fallback     */
+    var yaw  = -CFG.yawPerFace * Math.min(p, SIDES - 1);
+    var tilt =  CFG.tiltReveal * Math.max(0, Math.min(1, p - (SIDES - 1)));
+    /* rotateX first, then rotateY: the tilt lifts the lid toward the camera
+       after the yaw has parked the box on its final side. */
+    return 'rotateX(' + tilt.toFixed(2) + 'deg) rotateY(' + yaw.toFixed(2) + 'deg)';
+  }
+
+  function frame() {
+    renderP += (targetP - renderP) * CFG.lerp;
+    if (Math.abs(targetP - renderP) < 0.0005) renderP = targetP;
+
+    if (REDUCED) {
+      /* Reduced-motion: no rotation — faces stack flat and cross-fade. */
+      faces.forEach(function (face, i) {
+        face.style.transform = 'translate(-50%,-50%)';
+        face.style.opacity   = (Math.round(renderP) === i) ? '1' : '0';
+      });
+    } else {
+      box.style.transform = boxTransform(renderP);
     }
+
+    setActive(Math.max(0, Math.min(LAST, Math.round(renderP))));
+
+    if (Math.abs(targetP - renderP) > 0.0005) rafId = requestAnimationFrame(frame);
+    else { running = false; rafId = null; }
   }
 
-  /* ── Scroll listener — throttled to one rAF per frame ───── */
-  function onScroll() {
-    if (scrollRafId) return;
-    scrollRafId = requestAnimationFrame(updateFrame);
+  function kick() { if (!running) { running = true; rafId = requestAnimationFrame(frame); } }
+  function onScroll() { readTarget(); kick(); }
+
+  /* ── Programmatic jump ──────────────────────────────────────────────────── */
+  function scrollToFace(idx) {
+    idx = Math.max(0, Math.min(LAST, idx));
+    window.scrollTo({ top: cachedTop + idx * CFG.scrollPerFace, behavior: 'smooth' });
   }
-
-  /* ── Programmatic jump ──────────────────────────────────── */
-  function scrollToCard(idx) {
-    idx = Math.max(0, Math.min(N - 1, idx));
-    isSnapping = true;
-    window.scrollTo({ top: cachedTop + idx * SCROLL_PER_CARD, behavior: 'smooth' });
-    setTimeout(function () { isSnapping = false; }, 900);
-    setActive(idx);
-  }
-
-  /* ── Arrow buttons ──────────────────────────────────────── */
-  if (prev) prev.addEventListener('click', function () { scrollToCard(activeIdx - 1); });
-  if (next) next.addEventListener('click', function () { scrollToCard(activeIdx + 1); });
-
-  /* ── Keyboard ───────────────────────────────────────────── */
+  if (prev) prev.addEventListener('click', function () { scrollToFace(Math.round(targetP) - 1); });
+  if (next) next.addEventListener('click', function () { scrollToFace(Math.round(targetP) + 1); });
   document.addEventListener('keydown', function (e) {
     var r = section.getBoundingClientRect();
     if (r.top > window.innerHeight || r.bottom < 0) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); scrollToCard(activeIdx + 1); }
-    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); scrollToCard(activeIdx - 1); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); scrollToFace(Math.round(targetP) + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); scrollToFace(Math.round(targetP) - 1); }
   });
 
-  /* ── 3D Tilt + image parallax (active card only) ─────────
-     Inline transform on mousemove; CSS hover takes back on leave. */
-  cards.forEach(function (card) {
-    var imgEl = card.querySelector('.wcard-img');
-
-    card.addEventListener('mousemove', function (e) {
-      if (!card.classList.contains('wcard--active')) return;
-      var rect = card.getBoundingClientRect();
-      var cx   = (e.clientX - rect.left) / rect.width  - 0.5; /* -0.5 … 0.5 */
-      var cy   = (e.clientY - rect.top)  / rect.height - 0.5;
-      card.style.transform =
-        'perspective(1100px) rotateY(' + (cx * 14) + 'deg)' +
-        ' rotateX(' + (-cy * 9) + 'deg)' +
-        ' translateY(-14px) scale(1.025)';
-      if (imgEl) {
-        imgEl.style.transform =
-          'scale(1.12) translate(' + (cx * 14) + 'px,' + (cy * 9) + 'px)';
-      }
-    });
-
-    card.addEventListener('mouseleave', function () {
-      if (!card.classList.contains('wcard--active')) return;
-      card.style.transform = '';
-      if (imgEl) imgEl.style.transform = '';
-    });
-  });
-
-  /* ── Floating particles ─────────────────────────────────── */
+  /* ── Floating particles ─────────────────────────────────────────────────── */
   if (ptWrap) {
-    var colors = [
-      'rgba(255,122,24,.5)', 'rgba(255,158,44,.45)',
-      'rgba(255,200,100,.35)', 'rgba(255,255,255,.4)',
-      'rgba(129,140,248,.4)', 'rgba(16,185,129,.4)'
-    ];
-    var total = 12;
-    for (var p = 0; p < total; p++) {
-      (function (i) {
-        var pt   = document.createElement('div');
-        var size = 1.2 + Math.random() * 2.4;
-        var col  = colors[Math.floor(Math.random() * colors.length)];
-        var dur  = 7 + Math.random() * 11;
-        pt.className = 'work-particle';
-        pt.style.cssText = [
-          'width:'  + size + 'px',
-          'height:' + size + 'px',
-          'left:'   + (4 + Math.random() * 92) + '%',
-          'top:'    + (8 + Math.random() * 84) + '%',
-          'background:' + col,
-          'animation-duration:'  + dur + 's',
-          'animation-delay:'     + (-Math.random() * dur) + 's'
-        ].join(';');
-        ptWrap.appendChild(pt);
-      })(p);
+    var colors = ['rgba(255,122,24,.5)', 'rgba(255,158,44,.45)', 'rgba(255,200,100,.35)',
+                  'rgba(255,255,255,.4)', 'rgba(129,140,248,.4)', 'rgba(16,185,129,.4)'];
+    for (var pi = 0; pi < 12; pi++) {
+      var pt = document.createElement('div');
+      var size = 1.2 + Math.random() * 2.4, col = colors[Math.floor(Math.random() * colors.length)], dur = 7 + Math.random() * 11;
+      pt.className = 'work-particle';
+      pt.style.cssText = ['width:' + size + 'px', 'height:' + size + 'px',
+        'left:' + (4 + Math.random() * 92) + '%', 'top:' + (8 + Math.random() * 84) + '%',
+        'background:' + col, 'animation-duration:' + dur + 's', 'animation-delay:' + (-Math.random() * dur) + 's'].join(';');
+      ptWrap.appendChild(pt);
     }
   }
 
-  /* ── GSAP entrance animations ───────────────────────────── */
+  /* ── Header entrance (GSAP if present) ──────────────────────────────────── */
   if (window.gsap) {
-    /* Header: stagger label → title → nav */
     var headFired = false;
-    var headObs   = new IntersectionObserver(function (entries) {
+    var headObs = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting && !headFired) {
           headFired = true;
-          gsap.from('.work-sec .stacklabel', {
-            opacity: 0, x: -24, duration: 0.55, ease: 'power3.out'
-          });
-          gsap.from('.work-sec .stack-title', {
-            opacity: 0, y: 42, duration: 0.82, ease: 'power4.out', delay: 0.1
-          });
-          gsap.from('.wnav-btns', {
-            opacity: 0, x: 20, duration: 0.52, ease: 'power3.out', delay: 0.22
-          });
-          gsap.from('#workProg', {
-            opacity: 0, scaleX: 0, transformOrigin: 'left center',
-            duration: 0.5, ease: 'power3.out', delay: 0.34
-          });
-          if (titleUL) {
-            setTimeout(function () { titleUL.classList.add('visible'); }, 650);
-            titleUL._shown = true;
-          }
+          gsap.from('.work-sec .stacklabel',  { opacity: 0, x: -24, duration: 0.55, ease: 'power3.out' });
+          gsap.from('.work-sec .stack-title', { opacity: 0, y: 42, duration: 0.82, ease: 'power4.out', delay: 0.1 });
+          gsap.from('.wnav-btns',             { opacity: 0, x: 20, duration: 0.52, ease: 'power3.out', delay: 0.22 });
+          gsap.from('#workProg',              { opacity: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.5, ease: 'power3.out', delay: 0.34 });
+          if (titleUL) { setTimeout(function () { titleUL.classList.add('visible'); }, 650); titleUL._shown = true; }
           headObs.unobserve(e.target);
         }
       });
     }, { threshold: 0.15 });
     headObs.observe(section);
-
-    /* Cards: rise into place, then hand off to CSS classes */
-    gsap.set(cards, { opacity: 0, y: 64, scale: 0.92 });
-    var appeared = false;
-    var entryObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && !appeared) {
-          appeared = true;
-          gsap.to(cards, {
-            opacity: 1, y: 0, scale: 1,
-            duration: 0.82, stagger: 0.1, ease: 'power3.out',
-            onComplete: function () {
-              gsap.set(cards, { clearProps: 'opacity,y,scale' });
-              setActive(activeIdx);
-            }
-          });
-          entryObs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08 });
-    entryObs.observe(section);
-
-    setTimeout(function () {
-      if (!appeared) {
-        appeared = true;
-        gsap.set(cards, { clearProps: 'opacity,y,scale' });
-        setActive(activeIdx);
-      }
-    }, 2500);
-  } else {
-    /* No GSAP fallback */
-    setActive(0);
   }
 
-  /* ── Visibility observer: pause atmosphere when off-screen ─
-     • Adds .ws-visible to section → CSS unpauses particles/blobs
-     • Sets will-change only while section is near viewport      */
+  /* ── Visibility observer: fade the stage in, toggle will-change ─────────── */
+  var stageRevealed = false;
+  function revealStage() { if (!stageRevealed) { stageRevealed = true; wrap.classList.add('work-3d-in'); } }
   var visObs = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         section.classList.add('ws-visible');
-        track.style.willChange = 'transform';
+        revealStage();
+        box.style.willChange = 'transform';
+        kick();
       } else {
         section.classList.remove('ws-visible');
-        track.style.willChange = 'auto'; /* release GPU layer when off-screen */
+        box.style.willChange = 'auto';
       }
     });
-  }, { rootMargin: '200px 0px 200px 0px' }); /* activate slightly before entering view */
+  }, { rootMargin: '200px 0px 200px 0px' });
   visObs.observe(section);
+  setTimeout(revealStage, 2000);   /* failsafe: never leave the stage hidden   */
 
-  /* ── Init ────────────────────────────────────────────────── */
+  /* ── Init ───────────────────────────────────────────────────────────────── */
   setupLayout();
-  onScroll();
+  readTarget();
+  renderP = targetP;
+  if (!REDUCED) box.style.transform = boxTransform(renderP);
+  setActive(Math.max(0, Math.min(LAST, Math.round(renderP))));
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { setupLayout(); updateFrame(); });
+  window.addEventListener('resize', function () { setupLayout(); readTarget(); kick(); });
 })();

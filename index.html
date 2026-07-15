@@ -290,6 +290,7 @@
       <div class="certs-head">
         <div class="stacklabel"><span class="pip"></span>RECOGNITION</div>
         <h2 class="stack-title">Certificates &amp; <em class="title-ac">Awards</em></h2>
+        <p class="certs-sub">A running record of <strong id="certCount">11</strong> certifications, hackathon wins &amp; open-source milestones — click any card to view the credential.</p>
       </div>
       <div class="certs-grid">
 
@@ -615,12 +616,45 @@
     setTimeout(function () { lbImg.src = ''; }, 300);
   }
 
-  document.querySelectorAll('.cert-card').forEach(function (card, i) {
+  var certCards = Array.prototype.slice.call(document.querySelectorAll('.cert-card'));
+
+  /* Live count in the header subtitle */
+  var countEl = document.getElementById('certCount');
+  if (countEl) countEl.textContent = String(certCards.length);
+
+  /* Respect reduced-motion for the staggered entrance */
+  var certReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function openCard(card) {
+    if (card.dataset.pdf === 'true') {
+      window.open(card.dataset.src, '_blank', 'noopener');
+    } else {
+      open(card.dataset.src, card.querySelector('.cert-name').textContent);
+    }
+  }
+
+  certCards.forEach(function (card, i) {
     /* Watermark number */
     var num = document.createElement('div');
     num.className = 'cert-num';
     num.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
     card.appendChild(num);
+
+    /* "Opens PDF" badge for document cards */
+    var isPdf = card.dataset.pdf === 'true';
+    if (isPdf) {
+      var badge = document.createElement('span');
+      badge.className = 'cert-pdf-badge';
+      badge.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>PDF';
+      card.appendChild(badge);
+    }
+
+    /* Keyboard accessibility: cards act as buttons */
+    var label = 'View ' + card.querySelector('.cert-name').textContent +
+                ' certificate' + (isPdf ? ' (opens PDF in a new tab)' : '');
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', label);
 
     /* Cursor-tracking glow — updates --mx / --my on the card */
     card.addEventListener('mousemove', function (e) {
@@ -629,14 +663,28 @@
       card.style.setProperty('--my', ((e.clientY - r.top)  / r.height * 100) + '%');
     });
 
-    card.addEventListener('click', function () {
-      if (card.dataset.pdf === 'true') {
-        window.open(card.dataset.src, '_blank');
-      } else {
-        open(card.dataset.src, card.querySelector('.cert-name').textContent);
-      }
+    card.addEventListener('click', function () { openCard(card); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(card); }
     });
+
+    /* Mark hidden for the staggered reveal (skipped under reduced-motion) */
+    if (!certReduced) card.classList.add('cert-hidden');
   });
+
+  /* Staggered scroll-reveal — cards rise in as the section enters view */
+  if (!certReduced && certCards.length) {
+    var certObs = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        certCards.forEach(function (card, i) {
+          setTimeout(function () { card.classList.remove('cert-hidden'); }, i * 55);
+        });
+        obs.disconnect();
+      });
+    }, { threshold: 0.08 });
+    certObs.observe(document.querySelector('.certs-grid'));
+  }
 
   lbBg.addEventListener('click', close);
   lbClose.addEventListener('click', close);
