@@ -627,14 +627,27 @@
        translateZ) is written inline once by layoutFaces(); here we only give it
        size, an opaque body and a hidden backface so we never see through the
        box or read mirrored content on a wall that has turned away. */
+    /* Keep the header ABOVE the rotating box so the title is never covered. */
+    .work-sec .wrap{z-index:6}
+    .work-sec .stack-title{text-shadow:0 2px 24px rgba(0,0,0,.6)}
+    .work-track-wrap{z-index:1}
+
     .work-sec .wcard{position:absolute;left:50%;top:50%;
-      width:min(560px,68vw);height:min(400px,56vh);
+      width:min(740px,80vw);height:min(430px,54vh);border-radius:24px;
       transform:translate(-50%,-50%);
       backface-visibility:hidden;-webkit-backface-visibility:hidden;
-      transition:box-shadow .35s ease;
-      box-shadow:0 40px 90px rgba(0,0,0,.66),0 0 0 1px rgba(255,255,255,.06)}
+      transition:box-shadow .4s ease;
+      box-shadow:0 44px 100px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08),
+        inset 0 1px 0 rgba(255,255,255,.1)}
+    /* Glass sheen across the top of each face — makes the wall read like a
+       polished screen, not a flat card. */
+    .work-sec .wcard::before{content:'';position:absolute;inset:0;z-index:3;
+      pointer-events:none;border-radius:inherit;
+      background:linear-gradient(150deg,rgba(255,255,255,.14) 0%,transparent 34%);
+      opacity:.75}
     .work-sec .wcard.wcard--active{
-      box-shadow:0 50px 120px rgba(0,0,0,.74),0 0 0 1px rgba(255,122,24,.24)}
+      box-shadow:0 54px 130px rgba(0,0,0,.76),0 0 0 1px rgba(255,122,24,.4),
+        0 0 66px rgba(255,122,24,.14),inset 0 1px 0 rgba(255,255,255,.13)}
 
     /* Tablet: shallower camera → a gentler, less extreme turn */
     @media(max-width:1024px){ .work-track-wrap{perspective:1220px} }
@@ -666,6 +679,38 @@
   .wcard-act--live{background:rgba(255,122,24,.16);border-color:rgba(255,122,24,.4);color:#ff9e2c}
   .wcard-act--live:hover{background:#ff7a18;border-color:#ff7a18;color:#06060c}
   .wcard-act--more{background:transparent;border-color:rgba(255,255,255,.22)}
+
+  /* ── Floating info card — a glass panel that alternates left / right as each
+     project turns to the front (side set by JS via --left / --right). ── */
+  .work-info{position:absolute;top:50%;z-index:4;width:270px;
+    transform:translateY(-50%);pointer-events:none;
+    padding:24px 26px 26px;border-radius:20px;
+    background:linear-gradient(158deg,rgba(24,24,32,.82) 0%,rgba(12,12,18,.7) 100%);
+    border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+    box-shadow:0 26px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);
+    opacity:0;
+    transition:opacity .5s ease,transform .65s cubic-bezier(.22,1,.36,1)}
+  /* Rest state: nudged toward its own rail; .show glides it home. */
+  .work-info--left {left:max(32px,3vw); transform:translateY(-50%) translateX(-34px)}
+  .work-info--right{right:max(32px,3vw);transform:translateY(-50%) translateX(34px)}
+  /* Accent bar clipped to the top-left corner */
+  .work-info::before{content:'';position:absolute;top:0;left:26px;width:44px;height:3px;
+    background:linear-gradient(90deg,#ff7a18,#ff9e2c);border-radius:0 0 4px 4px}
+  .work-info-idx{position:absolute;top:20px;right:24px;
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2px;
+    color:rgba(255,255,255,.3)}
+  .work-info-tag{display:inline-block;font-family:"JetBrains Mono",monospace;
+    font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:#ff9e2c;
+    padding:4px 11px;border-radius:999px;margin-bottom:14px;
+    background:rgba(255,122,24,.1);border:1px solid rgba(255,122,24,.28)}
+  .work-info-title{font-family:"Anton",sans-serif;font-size:32px;line-height:.98;
+    letter-spacing:-.4px;text-transform:uppercase;color:#fff;margin:0 0 12px}
+  .work-info-desc{font-family:"Space Grotesk",sans-serif;font-size:13px;
+    line-height:1.6;color:rgba(255,255,255,.6);margin:0}
+  /* The whole panel glides home as one smooth unit (no per-child popping). */
+  .work-info.show{opacity:1;transform:translateY(-50%) translateX(0)}
+  @media(max-width:1360px){ .work-info{display:none} } /* avoid overlapping the wider cube */
 
   /* ---------- CS HUB ---------- */
   .cs-sec{position:relative;height:100vh;overflow:hidden;
@@ -877,12 +922,28 @@
     color:rgba(255,255,255,.42);transition:color .22s,border-color .22s}
   .cert-card:hover .cert-pdf-badge{color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.22)}
 
-  /* ── Staggered scroll-reveal (only when JS marks the grid; no-JS = visible) ── */
-  .cert-card.cert-hidden{opacity:0;transform:translateY(26px)}
+  /* ── Staggered scroll-reveal (only when JS marks the grid; no-JS = visible) ──
+     Cards rise + scale + un-blur into place; the .34s base transform transition
+     is lengthened here so the entrance reads smooth and premium, not snappy. */
+  .cert-card.cert-hidden{opacity:0;transform:translateY(48px) scale(.93);filter:blur(6px)}
+  .certs-grid .cert-card{transition:transform .6s cubic-bezier(.22,1,.36,1),
+    box-shadow .34s,opacity .6s ease,filter .6s ease}
 
   /* ── Keyboard focus ring (cards are now role="button", tabbable) ── */
   .cert-card:focus-visible{outline:none;
     box-shadow:0 0 0 2px rgba(255,122,24,.75),0 24px 56px rgba(0,0,0,.7)}
+
+  /* ── Extra micro-animations ── */
+  /* Icon lifts + rotates slightly, and the arrow in the CTA slides on hover */
+  .cert-icon-wrap{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+  .cert-card:hover .cert-icon-wrap{transform:translateY(-3px) rotate(-6deg) scale(1.08)}
+  .cert-cta svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .cert-card:hover .cert-cta svg{transform:translateX(4px)}
+  /* A soft light sweeps across the card on hover */
+  .cert-card::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.06) 48%,transparent 66%);
+    transform:translateX(-120%);transition:transform .7s cubic-bezier(.25,.46,.45,.94)}
+  .cert-card:hover::after{transform:translateX(120%)}
 
   @media(prefers-reduced-motion:reduce){
     .cert-card.cert-hidden{opacity:1;transform:none}}

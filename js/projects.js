@@ -35,6 +35,7 @@
   var wcDisp  = document.getElementById('wcDisplay');
   var ptWrap  = document.getElementById('workParticles');
   var titleUL = document.getElementById('workTitleUnderline');
+  var infoEl  = document.getElementById('workInfo');
 
   if (!section || !box || !wrap) return;
 
@@ -58,9 +59,10 @@
   var CFG = {
     scrollPerFace: 640,   /* px of scroll to rotate the box one quarter-turn    */
     yawPerFace:    90,    /* deg the box yaws to bring the next SIDE face front */
-    tiltReveal:    90,    /* deg the box tilts to bring the TOP lid to front    */
+    tiltReveal:    90,    /* deg the box tilts to drop the TOP lid down to front*/
+    diagYaw:       26,    /* extra yaw swung mid-reveal → diagonal lid motion   */
     depthScale:    0.5,   /* face translateZ = depthScale × its own dimension   */
-    lerp:          0.11   /* render→target easing per frame (heavy damping)     */
+    lerp:          0.085  /* render→target easing per frame (heavier = silkier) */
   };
 
   /* ── Layout cache — re-read only on resize ──────────────────────────────── */
@@ -78,11 +80,12 @@
     faces.forEach(function (face, i) {
       var t;
       if (i === LAST) {
-        /* TOP lid — laid flat on top of the box (rotateX −90 → content faces up,
-           pushed up by half the HEIGHT). The extra rotateY(180) pre-cancels the
-           box's −180° yaw so the lid reads upright (not mirrored/upside-down)
-           once the box has turned through all three side faces and tilts up. */
-        t = 'translate(-50%,-50%) rotateY(180deg) rotateX(-90deg) translateZ(' + Rv.toFixed(1) + 'px)';
+        /* TOP lid — laid flat on top of the box (rotateX +90 pushes it up by
+           half the HEIGHT with its content facing up). The extra rotateY(180)
+           pre-cancels the box's −180° yaw so, once the box has turned through
+           all three side faces and tilts, the lid drops DOWN from the top edge
+           and reads upright (not mirrored/upside-down). */
+        t = 'translate(-50%,-50%) rotateY(180deg) rotateX(90deg) translateZ(' + Rv.toFixed(1) + 'px)';
         face.style.transformOrigin = '50% 50%';
       } else {
         /* Side wall — yawed to its quarter and pushed out by half the WIDTH */
@@ -145,6 +148,25 @@
 
     dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
 
+    /* Floating info card: rebuild from the active face, alternate its side
+       (project 1 → left, 2 → right, 3 → left …), and replay the entrance. */
+    if (infoEl) {
+      var face = faces[idx];
+      var q = function (sel) { var el = face.querySelector(sel); return el ? el.textContent : ''; };
+      var num = (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / ' + (N < 10 ? '0' : '') + N;
+      infoEl.innerHTML =
+        '<span class="work-info-idx">' + num + '</span>' +
+        '<span class="work-info-tag">' + (q('.wcard-cat') || 'Selected Work') + '</span>' +
+        '<h3 class="work-info-title">' + (q('.wcard-name') || '') + '</h3>' +
+        (q('.wcard-desc') ? '<p class="work-info-desc">' + q('.wcard-desc') + '</p>' : '');
+      /* Even index → left rail, odd index → right rail */
+      infoEl.classList.toggle('work-info--left',  idx % 2 === 0);
+      infoEl.classList.toggle('work-info--right', idx % 2 === 1);
+      infoEl.classList.remove('show');
+      void infoEl.offsetWidth;              /* reflow → restart the entrance anim */
+      infoEl.classList.add('show');
+    }
+
     if (wcDisp) {
       var n = idx + 1;
       wcDisp.textContent = (n < 10 ? '0' : '') + n + ' / ' + (N < 10 ? '0' : '') + N;
@@ -182,10 +204,13 @@
      • tilt only engages on the FINAL segment, lifting the top lid into view */
   function boxTransform(p) {
     if (REDUCED) return null;               /* handled by the flat fallback     */
-    var yaw  = -CFG.yawPerFace * Math.min(p, SIDES - 1);
-    var tilt =  CFG.tiltReveal * Math.max(0, Math.min(1, p - (SIDES - 1)));
-    /* rotateX first, then rotateY: the tilt lifts the lid toward the camera
-       after the yaw has parked the box on its final side. */
+    var u    = Math.max(0, Math.min(1, p - (SIDES - 1)));  /* final-segment 0..1 */
+    /* Base yaw parks the box on its last side; a sine-bump of extra yaw swings
+       out and back during the reveal so the lid sweeps in DIAGONALLY yet still
+       settles square at the end (bump = 0 at u=0 and u=1). */
+    var yaw  = -CFG.yawPerFace * Math.min(p, SIDES - 1) - CFG.diagYaw * Math.sin(u * Math.PI);
+    /* Negative tilt → the box pitches back so the top lid drops DOWN from above. */
+    var tilt = -CFG.tiltReveal * u;
     return 'rotateX(' + tilt.toFixed(2) + 'deg) rotateY(' + yaw.toFixed(2) + 'deg)';
   }
 

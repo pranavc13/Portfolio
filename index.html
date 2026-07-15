@@ -148,6 +148,7 @@
     <!-- Atmosphere layers -->
     <div class="work-bg-text" aria-hidden="true">PROJECTS</div>
     <div class="work-active-glow" id="workActiveGlow"></div>
+    <div class="work-info" id="workInfo" aria-hidden="true"></div>
     <div class="work-blob work-blob-1" aria-hidden="true"></div>
     <div class="work-blob work-blob-2" aria-hidden="true"></div>
     <div class="work-particles-wrap" id="workParticles" aria-hidden="true"></div>
@@ -678,7 +679,7 @@
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         certCards.forEach(function (card, i) {
-          setTimeout(function () { card.classList.remove('cert-hidden'); }, i * 55);
+          setTimeout(function () { card.classList.remove('cert-hidden'); }, i * 75);
         });
         obs.disconnect();
       });
