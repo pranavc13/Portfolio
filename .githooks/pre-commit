@@ -1,0 +1,47 @@
+#!/bin/sh
+# ============================================================
+# Pre-commit secret guard — blocks commits containing API keys.
+#
+# One-time setup after cloning this repo:
+#   git config core.hooksPath .githooks
+#
+# Why this exists: a real Gemini key was once committed inside
+# js/gemini-config.example.js and had to be revoked. This hook is
+# the safety net so a key-shaped string can never be committed
+# again, no matter which file it lands in.
+# ============================================================
+
+# --- 1. The local key file must never be committed, even with `git add -f`.
+if git diff --cached --name-only | grep -qx "js/gemini-config.js"; then
+  echo "" >&2
+  echo "  COMMIT BLOCKED: js/gemini-config.js holds your real Gemini key." >&2
+  echo "  It must stay local-only. Unstage it with:" >&2
+  echo "      git restore --staged js/gemini-config.js" >&2
+  exit 1
+fi
+
+# --- 2. Scan every staged ADDED line for key-shaped strings.
+#   AIza…            classic Google API key
+#   AQ.…             Google AI Studio (new format) key
+#   sk-…             OpenAI / Anthropic style secret key
+#   AKIA…            AWS access key ID
+#   ghp_/github_pat_ GitHub tokens
+#   PRIVATE KEY      PEM private key blocks
+PATTERNS='AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+
+MATCHES=$(git diff --cached -U0 --diff-filter=ACM | grep -E '^\+[^+]' | grep -E "$PATTERNS")
+
+if [ -n "$MATCHES" ]; then
+  echo "" >&2
+  echo "  COMMIT BLOCKED: possible API key or secret found in staged changes:" >&2
+  echo "$MATCHES" | head -5 | sed 's/^/      /' >&2
+  echo "" >&2
+  echo "  Real keys belong ONLY in:" >&2
+  echo "    - js/gemini-config.js   (gitignored, local dev only)" >&2
+  echo "    - the GEMINI_API_KEY env var on Vercel (production)" >&2
+  echo "" >&2
+  echo "  If this is a false positive, commit with:  git commit --no-verify" >&2
+  exit 1
+fi
+
+exit 0
