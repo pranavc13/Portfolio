@@ -36,6 +36,8 @@
   var ptWrap  = document.getElementById('workParticles');
   var titleUL = document.getElementById('workTitleUnderline');
   var infoEl  = document.getElementById('workInfo');
+  var introEl = document.getElementById('workIntro');   /* big scroll-in title  */
+  var headEl  = document.querySelector('#projects .work-head'); /* arrives w/box */
 
   if (!section || !box || !wrap) return;
 
@@ -46,13 +48,8 @@
   var SIDES = N - 1;      /* faces 0..N-2 are the vertical sides (yaw)          */
   var LAST  = N - 1;      /* final face is the TOP lid (revealed by tilt)       */
 
-  /* ── Mobile: bail out to the simple horizontal-swipe fallback ── */
-  if (window.matchMedia('(max-width: 760px)').matches) {
-    section.classList.add('work-mobile');
-    return;
-  }
-
-  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOBILE_Q  = window.matchMedia('(max-width: 760px)');
+  var REDUCED   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CARD_COLORS = ['#ff7a18', '#10b981', '#818cf8', '#ff7a18'];
 
   /* ── Motion configuration — every magic number named ────────────────────── */
@@ -62,8 +59,13 @@
     tiltReveal:    90,    /* deg the box tilts to drop the TOP lid down to front*/
     diagYaw:       26,    /* extra yaw swung mid-reveal → diagonal lid motion   */
     depthScale:    0.5,   /* face translateZ = depthScale × its own dimension   */
-    lerp:          0.085  /* render→target easing per frame (heavier = silkier) */
+    lerp:          0.085, /* render→target easing per frame (heavier = silkier) */
+    introHold:     1500,  /* ms the title holds alone before the box arrives    */
+    infoSwap:      420    /* ms the info panel spends faded out while it swaps  */
   };
+
+  /* Scroll the section owns — the intro is on a TIMER, so it costs no scroll. */
+  function maxScrollPx() { return SIDES * CFG.scrollPerFace; }
 
   /* ── Layout cache — re-read only on resize ──────────────────────────────── */
   var cachedTop = 0, faceW = 560, faceH = 400, R = 280, Rv = 200;
@@ -96,10 +98,44 @@
     });
   }
 
+  /* ── Mobile ⇄ desktop switch, re-evaluated on every resize/rotate ───────────
+     Below 760px the box is replaced by a plain horizontal-swipe strip (CSS),
+     so the inline min-height/transforms the 3D path wrote must be handed back
+     or a phone inherits a 3000px-tall empty section after a rotate. */
+  var isMobile = false;
+
+  function applyMobile() {
+    section.classList.add('work-mobile');
+    section.style.minHeight = '';
+    box.style.transform = '';
+    box.style.willChange = 'auto';
+    faces.forEach(function (face) {
+      face.style.transform = '';
+      face.style.opacity = '';
+      face.style.pointerEvents = '';
+    });
+    /* Forget the active face, so a resize back to desktop re-applies the
+       per-face state instead of early-returning on a stale index. */
+    activeIdx = -1;
+    if (prog) prog.style.width = '0%';
+    /* The intro is a desktop-only beat — disarm it so a phone can never land on
+       a hidden stage. Removing wi-armed makes the box unconditionally visible. */
+    clearTimeout(introTimer);
+    section.classList.remove('wi-armed', 'wi-play', 'wi-done', 'wi-instant');
+    fireHeaderEntrance();
+  }
+
   function setupLayout() {
+    isMobile = MOBILE_Q.matches;
+    if (isMobile) { applyMobile(); return; }
+
+    section.classList.remove('work-mobile');
+    /* wi-armed is what HIDES the stage. It is added by JS only — so if this
+       script never runs, the box simply shows and nothing is lost. */
+    if (!introStarted) section.classList.add('wi-armed');
     layoutFaces();
     cachedTop = section.getBoundingClientRect().top + window.pageYOffset;
-    section.style.minHeight = (window.innerHeight + (N - 1) * CFG.scrollPerFace) + 'px';
+    section.style.minHeight = (window.innerHeight + maxScrollPx()) + 'px';
   }
 
   /* ── hex → rgba (ambient glow) ──────────────────────────────────────────── */
@@ -132,7 +168,29 @@
   }
 
   /* ── Active-face side effects: dots, counter, glow, per-face interactivity ─ */
-  var activeIdx = -1, glowTimer = null;
+  var activeIdx = -1, glowTimer = null, infoTimer = null, infoPrimed = false;
+
+  /* Write the info panel for face `idx` and glide it in. Called only while the
+     panel is faded out, so the content swap itself is never seen. */
+  function fillInfo(idx) {
+    if (!infoEl) return;
+    var face = faces[idx];
+    if (!face) return;
+    var q = function (sel) { var el = face.querySelector(sel); return el ? el.textContent : ''; };
+    var num = (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / ' + (N < 10 ? '0' : '') + N;
+
+    infoEl.innerHTML =
+      '<span class="work-info-idx">' + num + '</span>' +
+      '<span class="work-info-tag">' + (q('.wcard-cat') || 'Selected Work') + '</span>' +
+      '<h3 class="work-info-title">' + (q('.wcard-name') || '') + '</h3>' +
+      (q('.wcard-desc') ? '<p class="work-info-desc">' + q('.wcard-desc') + '</p>' : '') +
+      '<span class="work-info-rule"></span>';
+
+    /* Even index → left rail, odd index → right rail */
+    infoEl.classList.toggle('work-info--left',  idx % 2 === 0);
+    infoEl.classList.toggle('work-info--right', idx % 2 === 1);
+    infoEl.classList.add('show');
+  }
   function setActive(idx) {
     if (idx === activeIdx) return;
     activeIdx = idx;
@@ -148,23 +206,17 @@
 
     dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
 
-    /* Floating info card: rebuild from the active face, alternate its side
-       (project 1 → left, 2 → right, 3 → left …), and replay the entrance. */
+    /* Floating info card — cross-faded, never cut.
+       The panel fades OUT first, swaps its content while it is invisible, then
+       glides back in on the new project's rail. Swapping mid-fade is what keeps
+       it smooth: rewriting the text while the panel is on screen (and forcing a
+       reflow to replay the entrance) snaps it to the hidden rest position for
+       one frame, which is the jolt this replaces. */
     if (infoEl) {
-      var face = faces[idx];
-      var q = function (sel) { var el = face.querySelector(sel); return el ? el.textContent : ''; };
-      var num = (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / ' + (N < 10 ? '0' : '') + N;
-      infoEl.innerHTML =
-        '<span class="work-info-idx">' + num + '</span>' +
-        '<span class="work-info-tag">' + (q('.wcard-cat') || 'Selected Work') + '</span>' +
-        '<h3 class="work-info-title">' + (q('.wcard-name') || '') + '</h3>' +
-        (q('.wcard-desc') ? '<p class="work-info-desc">' + q('.wcard-desc') + '</p>' : '');
-      /* Even index → left rail, odd index → right rail */
-      infoEl.classList.toggle('work-info--left',  idx % 2 === 0);
-      infoEl.classList.toggle('work-info--right', idx % 2 === 1);
       infoEl.classList.remove('show');
-      void infoEl.offsetWidth;              /* reflow → restart the entrance anim */
-      infoEl.classList.add('show');
+      clearTimeout(infoTimer);
+      infoTimer = setTimeout(function () { fillInfo(idx); }, infoPrimed ? CFG.infoSwap : 0);
+      infoPrimed = true;
     }
 
     if (wcDisp) {
@@ -189,7 +241,7 @@
 
   function readTarget() {
     var scrolled  = window.pageYOffset - cachedTop;
-    var maxScroll = (N - 1) * CFG.scrollPerFace;
+    var maxScroll = maxScrollPx();
     var clamped   = Math.max(0, Math.min(maxScroll, scrolled));
     targetP = CFG.scrollPerFace > 0 ? clamped / CFG.scrollPerFace : 0;
 
@@ -197,6 +249,47 @@
       var pct = maxScroll > 0 ? (clamped / maxScroll) * 100 : 0;
       prog.style.width = Math.min(100, pct).toFixed(1) + '%';
     }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     INTRO — a TIMED animation, not a scroll-driven one.
+     The section announces itself the moment it comes into view: the title
+     lands, holds alone for `introHold`, then dissolves as the box rises in.
+     It runs on its own clock so a visitor who simply stops and looks still
+     sees the whole beat — nothing here waits on further scrolling.
+     All motion is CSS (see .wi-play / .wi-done); JS only flips the switches.
+     ══════════════════════════════════════════════════════════════════════════ */
+  var introStarted = false, introTimer = null;
+
+  function finishIntro() {
+    section.classList.add('wi-done');
+    fireHeaderEntrance();
+  }
+
+  function playIntro() {
+    if (introStarted || isMobile) return;
+    introStarted = true;
+    section.classList.add('wi-armed');
+
+    /* Already parked inside the section (reload / deep link / back-nav)?
+       Show the finished state at once — replaying a 1.5s title beat under
+       someone who is already reading the projects would just be in the way. */
+    if (REDUCED || window.pageYOffset - cachedTop > 40) {
+      section.classList.add('wi-instant', 'wi-play', 'wi-done');
+      fireHeaderEntrance();
+      return;
+    }
+
+    section.classList.add('wi-play');
+    introTimer = setTimeout(finishIntro, CFG.introHold);
+  }
+
+  /* If the visitor scrolls into the rotation before the timer is up, the box
+     must already be there — cut the hold short rather than rotate a hidden box. */
+  function ensureIntroDone() {
+    if (!introStarted || section.classList.contains('wi-done')) return;
+    clearTimeout(introTimer);
+    finishIntro();
   }
 
   /* Map progress → box angles.
@@ -234,13 +327,31 @@
     else { running = false; rafId = null; }
   }
 
-  function kick() { if (!running) { running = true; rafId = requestAnimationFrame(frame); } }
-  function onScroll() { readTarget(); kick(); }
+  function kick() { if (!isMobile && !running) { running = true; rafId = requestAnimationFrame(frame); } }
+  function onScroll() {
+    if (isMobile) return;
+    /* Safety net for the reveal: the box is hidden until the intro plays, so if
+       the observer ever fails to fire we must still catch the section arriving
+       — otherwise the stage stays blank for good. The rect read costs a layout,
+       but only until the intro has started, after which this short-circuits. */
+    if (!introStarted && section.getBoundingClientRect().top < window.innerHeight * 0.6) {
+      playIntro();
+    }
+    /* Any scroll INTO the rotation means the box has to be on stage already. */
+    if (window.pageYOffset - cachedTop > 30) ensureIntroDone();
+    readTarget();
+    kick();
+  }
 
-  /* ── Programmatic jump ──────────────────────────────────────────────────── */
+  /* ── Programmatic jump — lands mid-PARK, not on the edge of the turn ────── */
   function scrollToFace(idx) {
+    if (isMobile) return;
     idx = Math.max(0, Math.min(LAST, idx));
-    window.scrollTo({ top: cachedTop + idx * CFG.scrollPerFace, behavior: 'smooth' });
+    ensureIntroDone();   /* jumping straight to a face must not skip the reveal */
+    window.scrollTo({
+      top: Math.round(cachedTop + idx * CFG.scrollPerFace),
+      behavior: 'smooth'
+    });
   }
   if (prev) prev.addEventListener('click', function () { scrollToFace(Math.round(targetP) - 1); });
   if (next) next.addEventListener('click', function () { scrollToFace(Math.round(targetP) + 1); });
@@ -266,34 +377,42 @@
     }
   }
 
-  /* ── Header entrance (GSAP if present) ──────────────────────────────────── */
-  if (window.gsap) {
-    var headFired = false;
-    var headObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting && !headFired) {
-          headFired = true;
-          gsap.from('.work-sec .stacklabel',  { opacity: 0, x: -24, duration: 0.55, ease: 'power3.out' });
-          gsap.from('.work-sec .stack-title', { opacity: 0, y: 42, duration: 0.82, ease: 'power4.out', delay: 0.1 });
-          gsap.from('.wnav-btns',             { opacity: 0, x: 20, duration: 0.52, ease: 'power3.out', delay: 0.22 });
-          gsap.from('#workProg',              { opacity: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.5, ease: 'power3.out', delay: 0.34 });
-          if (titleUL) { setTimeout(function () { titleUL.classList.add('visible'); }, 650); titleUL._shown = true; }
-          headObs.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    headObs.observe(section);
+  /* ── Header entrance (GSAP if present) ──────────────────────────────────────
+     Fired by the intro hand-off on desktop (see finishIntro) and by plain
+     intersection on mobile, where there is no intro beat. Either way it runs
+     once, at the moment the header is actually on screen — never behind the
+     intro's fade, which would spend the animation invisibly. */
+  var headFired = false;
+  function fireHeaderEntrance() {
+    if (headFired) return;
+    headFired = true;
+    if (window.gsap) {
+      gsap.from('.work-sec .stacklabel',  { opacity: 0, x: -24, duration: 0.55, ease: 'power3.out' });
+      gsap.from('.work-sec .stack-title', { opacity: 0, y: 42, duration: 0.82, ease: 'power4.out', delay: 0.1 });
+      gsap.from('.wnav-btns',             { opacity: 0, x: 20, duration: 0.52, ease: 'power3.out', delay: 0.22 });
+      gsap.from('#workProg',              { opacity: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.5, ease: 'power3.out', delay: 0.34 });
+    }
+    if (titleUL) { setTimeout(function () { titleUL.classList.add('visible'); }, 650); titleUL._shown = true; }
   }
 
-  /* ── Visibility observer: fade the stage in, toggle will-change ─────────── */
-  var stageRevealed = false;
-  function revealStage() { if (!stageRevealed) { stageRevealed = true; wrap.classList.add('work-3d-in'); } }
+  /* Registered unconditionally — `isMobile` is only resolved by setupLayout(),
+     which runs below. On desktop this stays dormant and finishIntro fires. */
+  var headObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting && isMobile) { fireHeaderEntrance(); headObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  headObs.observe(section);
+
+  /* ── Visibility observer: atmosphere + will-change ───────────────────────
+     Deliberately NOT the stage reveal: this fires 200px BEFORE the section
+     arrives, which is what used to flash the SkillCircuit face on screen ahead
+     of the intro. The stage is owned solely by the intro's wi-done class. */
   var visObs = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         section.classList.add('ws-visible');
-        revealStage();
-        box.style.willChange = 'transform';
+        if (!isMobile) box.style.willChange = 'transform';
         kick();
       } else {
         section.classList.remove('ws-visible');
@@ -302,15 +421,43 @@
     });
   }, { rootMargin: '200px 0px 200px 0px' });
   visObs.observe(section);
-  setTimeout(revealStage, 2000);   /* failsafe: never leave the stage hidden   */
+
+  /* Intro trigger — fires once the section's top edge has risen into the upper
+     60% of the viewport, leaving it ~40vh of scroll to play the beat before the
+     panel pins.
+
+     NOT a ratio threshold: this section is several viewports tall, so its
+     intersectionRatio maxes out around vh/sectionHeight (~0.26 at 900px) and any
+     threshold above that would never fire at all — leaving the box hidden
+     forever. A rootMargin band is measured against the viewport, not the
+     target's own height, so it is immune to the section growing. */
+  var introObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { playIntro(); introObs.unobserve(entry.target); }
+    });
+  }, { rootMargin: '0px 0px -40% 0px', threshold: 0 });
+  introObs.observe(section);
 
   /* ── Init ───────────────────────────────────────────────────────────────── */
-  setupLayout();
-  readTarget();
-  renderP = targetP;
-  if (!REDUCED) box.style.transform = boxTransform(renderP);
-  setActive(Math.max(0, Math.min(LAST, Math.round(renderP))));
+  function sync() {
+    setupLayout();
+    if (isMobile) return;
+    readTarget();
+    renderP = targetP;   /* snap: a reload mid-section must not replay the turn */
+    if (!REDUCED) box.style.transform = boxTransform(renderP);
+    setActive(Math.max(0, Math.min(LAST, Math.round(renderP))));
+  }
+  sync();
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { setupLayout(); readTarget(); kick(); });
+
+  /* Resize/rotate: re-measure on the trailing edge only. Phones fire resize on
+     every URL-bar show/hide, and re-running layout per event thrashes reflow. */
+  var resizeTimer = null;
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { sync(); kick(); }, 140);
+  }
+  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('orientationchange', onResize, { passive: true });
 })();

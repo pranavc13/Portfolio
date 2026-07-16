@@ -129,7 +129,6 @@
         </button>
       </div>
     </div>
-    <a class="scrollcue" href="#stack" aria-label="Scroll to tech stack">SCROLL<span class="line"></span></a>
   </section>
 
   <!-- ===== TECH STACK ===== -->
@@ -152,6 +151,11 @@
     <div class="work-blob work-blob-1" aria-hidden="true"></div>
     <div class="work-blob work-blob-2" aria-hidden="true"></div>
     <div class="work-particles-wrap" id="workParticles" aria-hidden="true"></div>
+    <!-- Scroll intro: shows first, dissolves as the box scales in. The real
+         heading lives in .work-head below, so this copy is hidden from AT. -->
+    <div class="work-intro" id="workIntro" aria-hidden="true">
+      <span class="work-intro-line">Things I've <em class="title-ac">built</em></span>
+    </div>
     <div class="wrap">
       <div class="work-head">
         <div>
@@ -257,12 +261,11 @@
       <div class="cs-label"><span class="cs-pip"></span>KNOW ABOUT</div>
       <h2 class="cs-heading">Computer<br>Science<em class="cs-q">?</em></h2>
       <p class="cs-sub">Explore fascinating facts, concepts, and fundamentals that power the digital world.</p>
-      <div class="cs-hint">
-        <svg width="18" height="30" viewBox="0 0 18 30" fill="none">
-          <rect x=".75" y=".75" width="16.5" height="28.5" rx="8.25" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
-          <rect x="8" y="4" width="2" height="6" rx="1" fill="#ff7a18"/>
-        </svg>
-        <span>Click on any node<br>to explore the fact</span>
+      <!-- Call to action, not a caption: this is the only thing telling a
+           visitor the network is interactive. Count is filled in by JS. -->
+      <div class="cs-hint" id="csHint">
+        <span class="cs-hint-dot" aria-hidden="true"></span>
+        <span class="cs-hint-txt">Click any glowing node<b id="csHintCount"></b></span>
       </div>
     </div>
 

@@ -141,8 +141,32 @@
     }
   });
 
-  Runner.run(Runner.create(), engine);
+  const runner = Runner.create();
+  Runner.run(runner, engine);
   Render.run(render);
+
+  /* ── Pause the whole simulation once the hero leaves the screen ────────────
+     Matter drives its own rAF loops for both physics and canvas painting, and
+     neither stops on its own. Left running, the engine keeps integrating bodies
+     and repainting a full-viewport canvas the entire time the visitor is far
+     down the page — competing for frames with whatever they are actually
+     looking at (the projects cube especially). Nothing here is visible when the
+     hero is off-screen, so none of that work is worth doing. */
+  let heroRunning = true;
+  const heroObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting && !heroRunning) {
+        heroRunning = true;
+        Runner.run(runner, engine);
+        Render.run(render);
+      } else if (!entry.isIntersecting && heroRunning) {
+        heroRunning = false;
+        Runner.stop(runner);
+        Render.stop(render);
+      }
+    });
+  }, { threshold: 0 });
+  heroObs.observe(render.canvas);
 
   let rt;
   window.addEventListener('resize', function () {

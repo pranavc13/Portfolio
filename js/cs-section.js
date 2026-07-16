@@ -21,9 +21,24 @@
   var manRotY    = 0;
   var rotX       = 0.20;
   var isDrag     = false;
+  var dragMoved  = 0;      /* px travelled — distinguishes a drag from a click  */
   var lastDX     = 0;
   var rafId      = null;
   var allCatProj = [];
+
+  /* ── Interaction state ─────────────────────────────────────────────────────
+     The fact nodes used to render identically to the decorative satellite dust
+     and gave no hover feedback, so nothing marked them as clickable. These
+     drive a hover highlight, a title label and a resting pulse — the cues that
+     tell a visitor where to aim. */
+  var mouseX = -1e5, mouseY = -1e5;   /* canvas-space pointer                   */
+  var hoverIdx  = -1;                 /* index into allCatProj, live per frame  */
+  var openFact  = -1;                 /* factIdx currently shown in the panel   */
+  var hasPointer = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var T0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function now() {
+    return ((window.performance && performance.now) ? performance.now() : Date.now()) - T0;
+  }
 
   /* ── 33 CS facts ────────────────────────────────────────── */
   var FACTS = [
@@ -388,40 +403,127 @@
         'rgba(255,122,24,' + alpha.toFixed(3) + ')');
     });
 
-    /* ── 6. Fact node squares (back → front) ─────────────── */
-    allCatProj.forEach(function (c) {
+    /* ── 6. Hover pick — nearest fact node to the pointer, front-most wins ──
+       Done here (not on mousemove) because the nodes orbit: the thing under the
+       cursor changes even when the mouse is perfectly still. */
+    hoverIdx = -1;
+    if (hasPointer && !isDrag) {
+      var bestD = HIT_R;
+      allCatProj.forEach(function (c, i) {
+        var dx = mouseX - c.px, dy = mouseY - c.py;
+        var d  = Math.sqrt(dx * dx + dy * dy);
+        if (d < bestD) { bestD = d; hoverIdx = i; }
+      });
+    }
+    canvas.style.cursor = hoverIdx >= 0 ? 'pointer' : (isDrag ? 'grabbing' : 'grab');
+
+    /* ── 7. Fact node squares (back → front) ─────────────── */
+    var tms = now();
+    allCatProj.forEach(function (c, i) {
       var scaledPs = Math.min(1.3, Math.max(0.5, c.ps));
-      var sz = Math.max(4, 6 * scaledPs);
+      var isHover  = i === hoverIdx;
+      var isOpen   = c.node.factIdx === openFact;
+
+      /* Resting pulse: each node breathes on its own phase, so the cluster
+         shimmers instead of blinking in unison. This is what separates a
+         clickable fact node from the inert dust around it. */
+      var pulse = 0.5 + 0.5 * Math.sin(tms * 0.0016 + c.node.factIdx * 1.7);
+      var emph  = isHover ? 1 : (isOpen ? 0.75 : 0);
+
+      var sz = Math.max(4, 6 * scaledPs) * (1 + 0.16 * pulse + 0.55 * emph);
       var h  = sz * 0.5;
 
-      /* Soft glow halo */
-      var glowA = (0.16 * scaledPs).toFixed(3);
-      var gr    = sz * 4.5;
+      /* Soft glow halo — swells on pulse, blooms on hover */
+      var glowA = 0.16 * scaledPs * (1 + 0.55 * pulse) + 0.3 * emph;
+      var gr    = sz * (4.5 + 1.6 * emph);
       var g     = ctx.createRadialGradient(c.px, c.py, 0, c.px, c.py, gr);
-      g.addColorStop(0,   'rgba(255,122,24,' + glowA + ')');
-      g.addColorStop(0.5, 'rgba(255,100,18,' + (parseFloat(glowA) * 0.28).toFixed(3) + ')');
+      g.addColorStop(0,   'rgba(255,150,60,' + glowA.toFixed(3) + ')');
+      g.addColorStop(0.5, 'rgba(255,100,18,' + (glowA * 0.28).toFixed(3) + ')');
       g.addColorStop(1,   'rgba(255,70,0,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(c.px, c.py, gr, 0, Math.PI * 2);
       ctx.fill();
 
+      /* Hover/open ring — the literal "you can click this" mark */
+      if (emph > 0) {
+        var rr = sz * (1.5 + 0.35 * pulse);
+        ctx.globalAlpha = 0.5 * emph;
+        ctx.strokeStyle = '#ffb870';
+        ctx.lineWidth   = 1.1;
+        ctx.beginPath();
+        ctx.arc(c.px, c.py, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       /* Outer border */
-      ctx.globalAlpha = 0.30 * scaledPs;
+      ctx.globalAlpha = (0.3 + 0.5 * emph) * scaledPs;
       ctx.strokeStyle = 'rgba(255,158,44,0.55)';
       ctx.lineWidth   = 0.7;
       ctx.strokeRect(c.px - h - 1.5, c.py - h - 1.5, sz + 3, sz + 3);
 
       /* Filled body */
-      ctx.globalAlpha = Math.min(0.85, 0.55 + 0.30 * scaledPs);
-      fillSquare(c.px, c.py, sz, '#ff7a18');
+      ctx.globalAlpha = Math.min(1, 0.55 + 0.3 * scaledPs + 0.4 * emph);
+      fillSquare(c.px, c.py, sz, isHover ? '#ffd0a0' : '#ff7a18');
 
       /* Inner highlight */
-      ctx.globalAlpha = Math.min(0.58, scaledPs * 0.65);
+      ctx.globalAlpha = Math.min(0.68, scaledPs * 0.65 + 0.3 * emph);
       fillSquare(c.px, c.py, sz * 0.36, '#ffb870');
 
       ctx.globalAlpha = 1;
     });
+
+    /* ── 8. Hover label — name the fact under the cursor ──────────────────
+       Drawn last so it sits above every node, and only for the hovered one:
+       33 permanent labels would be noise, one on demand is an invitation. */
+    if (hoverIdx >= 0) drawLabel(allCatProj[hoverIdx]);
+  }
+
+  /* Rounded-rect path (no ctx.roundRect — not in older Safari/Firefox) */
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y,     x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x,     y + h, r);
+    ctx.arcTo(x,     y + h, x,     y,     r);
+    ctx.arcTo(x,     y,     x + w, y,     r);
+    ctx.closePath();
+  }
+
+  function drawLabel(c) {
+    var fact = FACTS[c.node.factIdx];
+    if (!fact) return;
+    var text = fact.title;
+
+    ctx.font = '600 13px "Space Grotesk", system-ui, sans-serif';
+    var padX = 12, padY = 8;
+    var tw = ctx.measureText(text).width;
+    var bw = tw + padX * 2, bh = 30;
+
+    /* Prefer above-right of the node; flip when it would leave the viewport. */
+    var bx = c.px + 16, by = c.py - bh - 14;
+    if (bx + bw > W - 12) bx = c.px - bw - 16;
+    if (by < 12)          by = c.py + 18;
+    bx = Math.max(12, bx);
+
+    /* Leader line from node to chip */
+    ctx.strokeStyle = 'rgba(255,158,44,.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(c.px, c.py);
+    ctx.lineTo(bx < c.px ? bx + bw : bx, by + bh * 0.5);
+    ctx.stroke();
+
+    roundRect(bx, by, bw, bh, 8);
+    ctx.fillStyle = 'rgba(10,10,14,.92)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,122,24,.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + padX, by + bh * 0.5 + 0.5);
   }
 
   /* ── Animation loop ─────────────────────────────────────── */
@@ -447,27 +549,43 @@
   }
 
   /* ── Mouse drag ─────────────────────────────────────────── */
-  canvas.addEventListener('mousedown', function (e) { isDrag = true; lastDX = e.clientX; });
+  canvas.addEventListener('mousedown', function (e) {
+    isDrag = true; dragMoved = 0; lastDX = e.clientX;
+  });
   document.addEventListener('mouseup',   function ()  { isDrag = false; });
   document.addEventListener('mousemove', function (e) {
+    /* Track the pointer whether or not we are dragging — the hover pick in
+       render() needs it every frame, since the nodes move under a still mouse. */
+    var p = toCanvas(e.clientX, e.clientY);
+    mouseX = p.x; mouseY = p.y;
+
     if (!isDrag) return;
-    manRotY += (e.clientX - lastDX) * 0.006;
+    var dx = e.clientX - lastDX;
+    dragMoved += Math.abs(dx);
+    manRotY += dx * 0.006;
     lastDX   = e.clientX;
   });
+  canvas.addEventListener('mouseleave', function () { mouseX = mouseY = -1e5; });
 
   canvas.addEventListener('touchstart', function (e) {
-    isDrag = true; lastDX = e.touches[0].clientX;
+    isDrag = true; dragMoved = 0; lastDX = e.touches[0].clientX;
   }, { passive: true });
   document.addEventListener('touchend',  function ()  { isDrag = false; });
   document.addEventListener('touchmove', function (e) {
     if (!isDrag) return;
-    manRotY += (e.touches[0].clientX - lastDX) * 0.006;
+    var tdx = e.touches[0].clientX - lastDX;
+    dragMoved += Math.abs(tdx);
+    manRotY += tdx * 0.006;
     lastDX   = e.touches[0].clientX;
   }, { passive: true });
 
   /* ── Click / tap → show fact ────────────────────────────── */
+  var HIT_R      = 34;   /* hover pick radius (mouse)  */
+  var CLICK_R    = 50;   /* click radius (mouse)       */
+  var DRAG_SLOP  = 6;    /* px of travel that turns a click into a drag */
+
   function findFact(mx, my, radius) {
-    var best = null, bestD = radius || 50;
+    var best = null, bestD = radius || CLICK_R;
     allCatProj.forEach(function (c) {
       var dx = mx - c.px, dy = my - c.py;
       var d  = Math.sqrt(dx * dx + dy * dy);
@@ -478,11 +596,14 @@
 
   function showFact(idx) {
     var d = FACTS[idx];
+    if (!d) return;
+    openFact = idx;                       /* keeps the node lit while its fact is up */
     fTitle.textContent = d.title;
     fDesc.textContent  = d.desc;
     fList.innerHTML    = d.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
     fQuote.textContent = d.quote;
     if (panelR) panelR.classList.add('cs-visible');
+    if (section) section.classList.add('cs-engaged');   /* retires the hint */
   }
 
   /* Map a screen point to canvas-buffer coordinates. The buffer (canvas.width/
@@ -497,12 +618,16 @@
   }
 
   canvas.addEventListener('click', function (e) {
+    /* A click that travelled was a rotate gesture, not a pick — spinning the
+       network used to fling open whichever fact you happened to release over. */
+    if (dragMoved > DRAG_SLOP) return;
     var p   = toCanvas(e.clientX, e.clientY);
     var hit = findFact(p.x, p.y);
     if (hit) showFact(hit.node.factIdx);
   });
 
   canvas.addEventListener('touchend', function (e) {
+    if (dragMoved > DRAG_SLOP) return;
     var t   = e.changedTouches[0];
     var p   = toCanvas(t.clientX, t.clientY);
     /* Larger hit radius for fingers than for a mouse cursor */
@@ -512,19 +637,18 @@
 
   if (backBtn) {
     backBtn.addEventListener('click', function () {
+      openFact = -1;
       if (panelR) panelR.classList.remove('cs-visible');
     });
   }
 
-  /* ── Cursor feedback ────────────────────────────────────── */
-  canvas.addEventListener('mousemove', function (e) {
-    if (isDrag) return;
-    var p   = toCanvas(e.clientX, e.clientY);
-    var hit = findFact(p.x, p.y);
-    canvas.style.cursor = hit ? 'pointer' : 'grab';
-  });
-  canvas.addEventListener('mousedown', function () { canvas.style.cursor = 'grabbing'; });
-  canvas.addEventListener('mouseup',   function () { canvas.style.cursor = 'grab'; });
+  /* Cursor feedback lives in render(): the nodes orbit continuously, so what
+     sits under the pointer changes frame to frame even when the mouse is idle.
+     A mousemove-only test goes stale the instant the visitor stops moving. */
+
+  /* Fact count comes from the data so the prompt can never go stale. */
+  var hintCount = document.getElementById('csHintCount');
+  if (hintCount) hintCount.textContent = ' — ' + FACTS.length + ' facts';
 
   /* ── Pause when off-screen; resume when back ────────────── */
   var visObs = new IntersectionObserver(function (entries) {
