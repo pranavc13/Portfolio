@@ -48,9 +48,13 @@
   var SIDES = N - 1;      /* faces 0..N-2 are the vertical sides (yaw)          */
   var LAST  = N - 1;      /* final face is the TOP lid (revealed by tilt)       */
 
-  var MOBILE_Q  = window.matchMedia('(max-width: 760px)');
+  var PHONE_Q   = window.matchMedia('(max-width: 760px)');
   var REDUCED   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CARD_COLORS = ['#ff7a18', '#10b981', '#818cf8', '#ff7a18'];
+
+  /* Phones get the SAME cube — this only tunes its pacing. (It used to bail out
+     to a flat swipe rail here, which is why the 3D never appeared on a phone.) */
+  var isPhone = PHONE_Q.matches;
 
   /* ── Motion configuration — every magic number named ────────────────────── */
   var CFG = {
@@ -98,44 +102,40 @@
     });
   }
 
-  /* ── Mobile ⇄ desktop switch, re-evaluated on every resize/rotate ───────────
-     Below 760px the box is replaced by a plain horizontal-swipe strip (CSS),
-     so the inline min-height/transforms the 3D path wrote must be handed back
-     or a phone inherits a 3000px-tall empty section after a rotate. */
-  var isMobile = false;
-
-  function applyMobile() {
-    section.classList.add('work-mobile');
-    section.style.minHeight = '';
-    box.style.transform = '';
-    box.style.willChange = 'auto';
-    faces.forEach(function (face) {
-      face.style.transform = '';
-      face.style.opacity = '';
-      face.style.pointerEvents = '';
-    });
-    /* Forget the active face, so a resize back to desktop re-applies the
-       per-face state instead of early-returning on a stale index. */
-    activeIdx = -1;
-    if (prog) prog.style.width = '0%';
-    /* The intro is a desktop-only beat — disarm it so a phone can never land on
-       a hidden stage. Removing wi-armed makes the box unconditionally visible. */
-    clearTimeout(introTimer);
-    section.classList.remove('wi-armed', 'wi-play', 'wi-done', 'wi-instant');
-    fireHeaderEntrance();
-  }
-
+  /* ── Layout ────────────────────────────────────────────────────────────────
+     One path for every device now. The cube is scroll-driven, and scrolling is
+     something a phone does natively, so there was never a real reason to swap
+     in a flat card rail below 760px — only the old cost of the effect, which is
+     gone now that the faces no longer carry backdrop-filters or animated
+     shadows. Phones get the same box, sized and paced for a small screen. */
   function setupLayout() {
-    isMobile = MOBILE_Q.matches;
-    if (isMobile) { applyMobile(); return; }
+    isPhone = PHONE_Q.matches;
 
-    section.classList.remove('work-mobile');
+    /* A phone gets a longer runway per face. Touch flicks travel far more
+       distance than a wheel notch — at the desktop budget a single hard flick
+       covers all three quarter-turns at once and the projects blur past. The
+       rotation SPEED per face is unchanged; there is simply more scroll behind
+       each one, so an ordinary swipe advances about one face. */
+    CFG.scrollPerFace = isPhone ? 760 : 640;
+
     /* wi-armed is what HIDES the stage. It is added by JS only — so if this
        script never runs, the box simply shows and nothing is lost. */
     if (!introStarted) section.classList.add('wi-armed');
     layoutFaces();
     cachedTop = section.getBoundingClientRect().top + window.pageYOffset;
-    section.style.minHeight = (window.innerHeight + maxScrollPx()) + 'px';
+    section.style.minHeight = (stableVH() + maxScrollPx()) + 'px';
+  }
+
+  /* Viewport height that does NOT flinch when the mobile URL bar shows or hides.
+     window.innerHeight changes by ~60-100px as the bar slides away, and feeding
+     that straight into the section height would resize the scroll track — and
+     therefore shift every face's scroll position — in the middle of a swipe.
+     The first measurement is kept and only a real change (rotation, window
+     resize) replaces it. */
+  var vhLock = 0;
+  function stableVH() {
+    if (!vhLock) vhLock = window.innerHeight;
+    return vhLock;
   }
 
   /* ── hex → rgba (ambient glow) ──────────────────────────────────────────── */
@@ -267,7 +267,7 @@
   }
 
   function playIntro() {
-    if (introStarted || isMobile) return;
+    if (introStarted) return;
     introStarted = true;
     section.classList.add('wi-armed');
 
@@ -327,9 +327,8 @@
     else { running = false; rafId = null; }
   }
 
-  function kick() { if (!isMobile && !running) { running = true; rafId = requestAnimationFrame(frame); } }
+  function kick() { if (!running) { running = true; rafId = requestAnimationFrame(frame); } }
   function onScroll() {
-    if (isMobile) return;
     /* Safety net for the reveal: the box is hidden until the intro plays, so if
        the observer ever fails to fire we must still catch the section arriving
        — otherwise the stage stays blank for good. The rect read costs a layout,
@@ -345,7 +344,6 @@
 
   /* ── Programmatic jump — lands mid-PARK, not on the edge of the turn ────── */
   function scrollToFace(idx) {
-    if (isMobile) return;
     idx = Math.max(0, Math.min(LAST, idx));
     ensureIntroDone();   /* jumping straight to a face must not skip the reveal */
     window.scrollTo({
@@ -395,14 +393,8 @@
     if (titleUL) { setTimeout(function () { titleUL.classList.add('visible'); }, 650); titleUL._shown = true; }
   }
 
-  /* Registered unconditionally — `isMobile` is only resolved by setupLayout(),
-     which runs below. On desktop this stays dormant and finishIntro fires. */
-  var headObs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting && isMobile) { fireHeaderEntrance(); headObs.unobserve(e.target); }
-    });
-  }, { threshold: 0.15 });
-  headObs.observe(section);
+  /* The header entrance is fired by the intro hand-off (finishIntro) on every
+     device now that the intro plays everywhere — no separate observer needed. */
 
   /* ── Visibility observer: atmosphere + will-change ───────────────────────
      Deliberately NOT the stage reveal: this fires 200px BEFORE the section
@@ -412,7 +404,7 @@
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         section.classList.add('ws-visible');
-        if (!isMobile) box.style.willChange = 'transform';
+        box.style.willChange = 'transform';
         kick();
       } else {
         section.classList.remove('ws-visible');
@@ -441,7 +433,6 @@
   /* ── Init ───────────────────────────────────────────────────────────────── */
   function sync() {
     setupLayout();
-    if (isMobile) return;
     readTarget();
     renderP = targetP;   /* snap: a reload mid-section must not replay the turn */
     if (!REDUCED) box.style.transform = boxTransform(renderP);
@@ -451,13 +442,35 @@
 
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  /* Resize/rotate: re-measure on the trailing edge only. Phones fire resize on
-     every URL-bar show/hide, and re-running layout per event thrashes reflow. */
+  /* ── Resize / rotate ───────────────────────────────────────────────────────
+     Trailing edge only, and ignoring the mobile URL bar. A phone fires `resize`
+     every time that bar slides in or out — a height-only change of ~60-100px
+     with the width untouched. Re-measuring on those would rewrite the section
+     height and cachedTop mid-scroll and visibly jump the cube, so we only
+     re-measure when the width changes (rotation, real resize) or the height
+     moves further than any browser chrome could account for. */
+  var lastW = window.innerWidth, lastH = window.innerHeight;
+  var URL_BAR_SLOP = 140;   /* px of height change attributable to browser chrome */
   var resizeTimer = null;
+
   function onResize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var widthChanged = w !== lastW;
+    var bigHeightJump = Math.abs(h - lastH) > URL_BAR_SLOP;
+    lastW = w; lastH = h;
+    if (!widthChanged && !bigHeightJump) return;   /* URL bar only — ignore */
+
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { sync(); kick(); }, 140);
+    resizeTimer = setTimeout(function () {
+      vhLock = window.innerHeight;   /* genuine viewport change → re-lock */
+      sync();
+      kick();
+    }, 140);
   }
   window.addEventListener('resize', onResize, { passive: true });
-  window.addEventListener('orientationchange', onResize, { passive: true });
+  window.addEventListener('orientationchange', function () {
+    /* Rotation always invalidates the lock, and innerHeight is not reliable
+       until after the rotation settles. */
+    setTimeout(function () { vhLock = 0; lastW = 0; onResize(); }, 120);
+  }, { passive: true });
 })();
