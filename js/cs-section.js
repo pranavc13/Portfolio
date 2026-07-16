@@ -244,7 +244,30 @@
 
   /* ── Node pool (unit-sphere coordinates, scaled at render time) ── */
   var N         = FACTS.length;
-  var SAT_COUNT = 140;
+  /* Phones draw the same scene on a fraction of the GPU/CPU budget, and the
+     decorative dust is the cheapest thing to spend less on — the fact nodes
+     (the interactive part) are never reduced. */
+  var SAT_COUNT = window.innerWidth <= 760 ? 55 : 140;
+
+  /* ── Pre-rendered glow sprite ──────────────────────────────────────────────
+     Every fact node used to build a fresh createRadialGradient + arc fill on
+     every frame — 33 gradient objects allocated and rasterised per frame, 60
+     times a second, which is the single heaviest thing in this loop and hurts
+     phones worst. The glow is the same picture every time, so it is painted
+     ONCE here and blitted per node with drawImage instead. */
+  var GLOW_R = 64;
+  var glowSprite = (function () {
+    var c = document.createElement('canvas');
+    c.width = c.height = GLOW_R * 2;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(GLOW_R, GLOW_R, 0, GLOW_R, GLOW_R, GLOW_R);
+    grad.addColorStop(0,   'rgba(255,150,60,1)');
+    grad.addColorStop(0.5, 'rgba(255,100,18,0.28)');
+    grad.addColorStop(1,   'rgba(255,70,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, GLOW_R * 2, GLOW_R * 2);
+    return c;
+  })();
 
   var catNodes = [];   /* { bxU, byU, bzU, factIdx } — unit sphere (r=1) */
   var satNodes = [];   /* { bxU, byU, bzU, brightness, size } — r ≈ 1.15–1.75 */
@@ -433,17 +456,14 @@
       var sz = Math.max(4, 6 * scaledPs) * (1 + 0.16 * pulse + 0.55 * emph);
       var h  = sz * 0.5;
 
-      /* Soft glow halo — swells on pulse, blooms on hover */
+      /* Soft glow halo — swells on pulse, blooms on hover. One blit of the
+         pre-rendered sprite; alpha carries the intensity that the old
+         per-frame gradient stops used to encode. */
       var glowA = 0.16 * scaledPs * (1 + 0.55 * pulse) + 0.3 * emph;
       var gr    = sz * (4.5 + 1.6 * emph);
-      var g     = ctx.createRadialGradient(c.px, c.py, 0, c.px, c.py, gr);
-      g.addColorStop(0,   'rgba(255,150,60,' + glowA.toFixed(3) + ')');
-      g.addColorStop(0.5, 'rgba(255,100,18,' + (glowA * 0.28).toFixed(3) + ')');
-      g.addColorStop(1,   'rgba(255,70,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(c.px, c.py, gr, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = Math.min(1, glowA);
+      ctx.drawImage(glowSprite, c.px - gr, c.py - gr, gr * 2, gr * 2);
+      ctx.globalAlpha = 1;
 
       /* Hover/open ring — the literal "you can click this" mark */
       if (emph > 0) {
@@ -646,9 +666,16 @@
      sits under the pointer changes frame to frame even when the mouse is idle.
      A mousemove-only test goes stale the instant the visitor stops moving. */
 
-  /* Fact count comes from the data so the prompt can never go stale. */
+  /* Fact count comes from the data so the prompt can never go stale, and the
+     verb follows the input device — "Click" is simply wrong on a phone, which
+     is also the only place this hint has to carry the affordance alone (there
+     is no hover state on touch). */
   var hintCount = document.getElementById('csHintCount');
   if (hintCount) hintCount.textContent = ' — ' + FACTS.length + ' facts';
+  var hintTxt = document.querySelector('.cs-hint-txt');
+  if (hintTxt && hintTxt.firstChild && !hasPointer) {
+    hintTxt.firstChild.textContent = 'Tap any glowing node';
+  }
 
   /* ── Pause when off-screen; resume when back ────────────── */
   var visObs = new IntersectionObserver(function (entries) {
