@@ -515,12 +515,6 @@
     .work-dots{padding:8px 0 10px}
     .wcard-desc{display:none}}
 
-  /* ── AWWWARDS PREMIUM ENHANCEMENTS ─────────────────────── */
-
-  /* ── Intro title beat ──────────────────────────────────────────────────────
-     A TIMED animation, not a scroll-driven one: the section announces itself on
-     arrival, holds the title alone for ~1.5s, then dissolves it as the box
-     rises in. Nothing here waits on the visitor to keep scrolling. */
   .work-intro{position:absolute;inset:0;z-index:5;
     display:grid;place-items:center;padding:0 6vw;text-align:center;
     pointer-events:none;opacity:0;backface-visibility:hidden}
