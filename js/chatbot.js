@@ -9,12 +9,6 @@
   const send      = document.getElementById('chatSend');
   const suggest   = document.getElementById('chatSuggest');
   const inputWrap = document.querySelector('.chat-input');
-
-  /* ── Intro sequence ──────────────────────────────────────────────────────
-     Plays automatically on first open. Each `delay` is how long the
-     typing indicator shows before that message appears.                    */
-  /* delay  = how long the typing indicator shows before the message appears
-     pause  = reading time AFTER the message appears, before the next typing starts */
   const INTRO = [
     { delay: 1000, pause: 700,  text: "hey 👋 i'm pranav's AI — basically a digital version of him, but without the 3am existential crisis" },
     { delay: 2200, pause: 900,  text: "he's a full-stack dev & cloud engineer from indore 🇮🇳, currently doing B.Tech CSE at VIT bhopal — and somehow still surviving 😭" },
