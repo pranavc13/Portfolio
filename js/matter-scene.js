@@ -1,4 +1,4 @@
-/* ============ MATTER.JS — attractor field (cursor-reactive) ============ */
+
 (function () {
   const reduce  = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   const wrapper = document.querySelector('#wrapper-canvas');
